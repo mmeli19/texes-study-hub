@@ -51,3 +51,31 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
 .plan .card2 h2{font-size:1.25rem}.plan .card2 h3{font-size:1.05rem}.plan .card2 p{margin:0}.plan .card2 ul{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:5px}
 .plan .callout{border-left:4px solid var(--warn);padding:8px 14px;border-radius:6px;background:var(--bg)}
 .plan a{color:var(--accent)}
+
+/* formulas + calculator panel (115 pages) */
+#refdock{position:fixed;right:14px;bottom:14px;z-index:40;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#refdock .btn{box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#refpanel{position:fixed;z-index:50;background:var(--panel);border:1.5px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;min-height:0}
+.rhead{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1.5px solid var(--line);background:var(--bg)}
+.rhead .sp{flex:1}
+.rbody{overflow:auto;padding:12px 14px;flex:1;min-height:0}
+@media (min-width:1000px){#refpanel{top:0;right:0;bottom:0;width:410px;border-width:0 0 0 1.5px}body.refopen{padding-right:410px}}
+@media (max-width:999px){#refpanel{left:0;right:0;bottom:0;height:var(--refh,46vh);border-radius:16px 16px 0 0}body.refopen{padding-bottom:calc(var(--refh,46vh) + 10px)}}
+.fhead{margin:14px 0 8px;font-size:1.05rem}.fsec{margin:0 0 14px}.fsec h4{margin:0 0 6px;font-size:1rem}
+.fsec ul{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:3px;font-size:.93rem}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle;border:1.5px solid currentColor}
+.badge.sheet{color:var(--good)}.badge.check{color:var(--mid)}.badge.memo{color:var(--warn)}
+.calc{max-width:360px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.cdisp{position:sticky;top:-12px;z-index:2;background:#cfd9c8;color:#1b241b;border-radius:10px;padding:8px 10px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;font-family:ui-monospace,Menlo,Consolas,monospace;border:2px solid #8a9a86}
+.cmode{font-size:.72rem;display:flex;gap:10px;opacity:.8}
+.cexp{font-size:.95rem;word-break:break-all;min-height:1.3em}
+.cexp .hl{display:flex;justify-content:space-between;gap:8px;min-height:1.2em}
+.cres{font-size:1.5rem;text-align:right;min-height:1.6em;word-break:break-all}
+.ckeys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.ckeys span{display:block}
+.ck{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer;font:inherit;font-size:.95rem;font-weight:600;min-width:0;line-height:1.05;padding:3px 0 5px;min-height:40px}
+.ck:hover:not(:disabled){border-color:var(--accent)}
+.ck i{display:block;font-style:normal;font-size:.62rem;color:var(--mid);min-height:.8rem}.ckeys.s2 .ck i{font-weight:700}
+.ck.fn{font-weight:500;font-size:.85rem;background:var(--bg)}
+.ck.op{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+.ck.eq{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ck.warn{color:var(--warn)}.ck.dis{opacity:.5;cursor:not-allowed}

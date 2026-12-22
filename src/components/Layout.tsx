@@ -4,6 +4,7 @@ import { useAuth } from "../lib/auth";
 import { cloudEnabled } from "../lib/supabase";
 import { useStore } from "../lib/store";
 import { SUBJECT_IDS, SUBJECTS } from "../lib/subjects";
+import RefPanel from "./RefPanel";
 
 export default function Layout({ children }: { children: ReactNode }) {
   const { session, signOut } = useAuth();
@@ -29,6 +30,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       </header>
       {error && <div className="alert">{error}</div>}
       <main className="wrap">{children}</main>
+      <RefPanel />
     </>
   );
 }
