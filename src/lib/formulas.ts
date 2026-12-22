@@ -1,12 +1,11 @@
 // Formula reference for Mathematics 4-8 (115).
-// "sheet": items I read on the official NES "Definitions and Formulas" PDF.
-// "check": items I could not read cleanly from the PDF, so confirm them on the official page.
+// "sheet": items on the official NES "Definitions and Formulas" PDF (checked against the PDF itself, page image).
 // "memo": my own list of things the sheet does NOT give you. Not from NES.
 
 export const OFFICIAL_SHEET_URL = "https://www.tx.nesinc.com/Content/StudyGuide/docs/TX_DefinitionsAndFormulas.pdf";
 export const OFFICIAL_CALC_URL = "https://www.tx.nesinc.com/content/docs/calculator_tutorial.pdf";
 
-export type FormulaKind = "sheet" | "check" | "memo";
+export type FormulaKind = "sheet" | "memo";
 export interface FormulaSection { kind: FormulaKind; title: string; items: string[] }
 
 export const FORMULAS: FormulaSection[] = [
@@ -16,6 +15,7 @@ export const FORMULAS: FormulaSection[] = [
   ] },
   { kind: "sheet", title: "Probability", items: [
     "P(A or B) = P(A) + P(B) − P(A and B)",
+    "P(A and B) = P(A) · P(B | A) = P(B) · P(A | B)",
   ] },
   { kind: "sheet", title: "Algebra", items: [
     "i is the imaginary unit, i² = −1",
@@ -31,7 +31,7 @@ export const FORMULAS: FormulaSection[] = [
     "Triangle area: A = ½ · base · height",
     "Rhombus area: A = ½ · d₁ · d₂ (the two diagonals)",
     "Trapezoid area: A = ½ · height · (base₁ + base₂)",
-    "Marks for congruent angles, congruent sides and parallel sides are shown on the sheet",
+    "The sheet also shows the marks for congruent angles, congruent sides and parallel sides (tick marks and arrows on a figure)",
   ] },
   { kind: "sheet", title: "Volume", items: [
     "Prism: V = (area of base) · height",
@@ -40,12 +40,11 @@ export const FORMULAS: FormulaSection[] = [
     "Sphere: V = (4/3)πr³",
   ] },
   { kind: "sheet", title: "Trigonometry", items: [
-    "Law of Sines: a / sin A = b / sin B = c / sin C",
-    "Law of Cosines: c² = a² + b² − 2ab · cos C (same pattern for the other two sides)",
-  ] },
-  { kind: "check", title: "Read these on the real sheet (my copy was unclear)", items: [
-    "Probability: the line for P(A and B) was garbled when I read the PDF. The usual rule is P(A and B) = P(A) · P(B | A). Confirm it on the official page.",
-    "Matrices: the sheet names the inverse A⁻¹. I did not confirm that it gives the 2×2 determinant or inverse formulas, so memorize them (below).",
+    "Law of Sines: sin A / a = sin B / b = sin C / c",
+    "Law of Cosines: c² = a² + b² − 2ab · cos C",
+    "b² = a² + c² − 2ac · cos B",
+    "a² = b² + c² − 2bc · cos A",
+    "Triangle labeling: angles A, B, C; side a is opposite A, b opposite B, c opposite C",
   ] },
   { kind: "memo", title: "Algebra and functions", items: [
     "Slope m = (y₂ − y₁)/(x₂ − x₁); y = mx + b; y − y₁ = m(x − x₁)",

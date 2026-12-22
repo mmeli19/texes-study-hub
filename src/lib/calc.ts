@@ -182,3 +182,21 @@ export function frac(v0: number): string | null {
   }
   return null;
 }
+
+// Fraction parts for the stacked display. Null for whole numbers or when no small fraction matches.
+export function fracParts(v0: number): { neg: boolean; n: number; d: number } | null {
+  if (Math.abs(v0 - Math.round(v0)) < 1e-12) return null;
+  const neg = v0 < 0;
+  const v = Math.abs(v0);
+  let h1 = 1, h0 = 0, k1 = 0, k0 = 1, b = v;
+  for (let i = 0; i < 30; i++) {
+    const a = Math.floor(b);
+    const h2 = a * h1 + h0, k2 = a * k1 + k0;
+    h0 = h1; h1 = h2; k0 = k1; k1 = k2;
+    if (k1 > 10000) return null;
+    if (Math.abs(v - h1 / k1) < 1e-9 * Math.max(1, v)) return { neg, n: h1, d: k1 };
+    if (b - a < 1e-12) break;
+    b = 1 / (b - a);
+  }
+  return null;
+}
