@@ -21,7 +21,10 @@ export default function Login() {
         <p className="muted">by ESTHER BURNETT</p>
         <label>Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         {mode !== "reset" && (
-          <label>Password<input type="password" required minLength={8} autoComplete={mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+          <>
+          <label>Password<input type="password" required minLength={mode === "up" ? 12 : undefined} autoComplete={mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+          {mode === "up" && <p className="muted small">At least 12 characters, with a lowercase letter, an uppercase letter, a number and a symbol.</p>}
+          </>
         )}
         <button className="btn pri" disabled={busy}>{mode === "in" ? "Log in" : mode === "up" ? "Create account" : "Send reset link"}</button>
         {mode !== "reset" && <button type="button" className="btn" onClick={async () => setMsg(await google())}>Continue with Google</button>}

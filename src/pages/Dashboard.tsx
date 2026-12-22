@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../lib/store";
 import { counts, emptySrs, emptyTests, emptyWeak, pct, streak, today } from "../lib/logic";
 import { SUBJECTS, SUBJECT_IDS } from "../lib/subjects";
-import type { QuizData, Subject, SrsData, TestsData, WeakData } from "../lib/types";
+import type { QuizData, Subject, SubjectId, SrsData, TestsData, WeakData } from "../lib/types";
 
 type Tone = "warn" | "mid" | "good";
 function statusOf(studied: number, total: number, acc: number, n: number): [string, Tone, number] {
@@ -69,6 +70,7 @@ function Section({ sub }: { sub: Subject }) {
 
 export default function Dashboard() {
   const { get } = useStore();
+  const [shown, setShown] = useState<SubjectId | null>(null);
   let best: { score: number; sub: Subject; dom: string; label: string } | null = null;
   SUBJECT_IDS.forEach((id) => {
     const sub = SUBJECTS[id];
@@ -88,7 +90,10 @@ export default function Dashboard() {
     <div className="stack">
       <div><h1>Your progress</h1><p className="muted">{reviewsToday} flashcard reviews today.</p></div>
       {b && <div className="card"><h3>Suggested next step</h3><p>Work on <b>{b.dom}</b> for {b.sub.name} ({b.label}). Do its flashcards first, then a 25-question quick exam.</p><div className="row"><Link className="btn pri" to={`/${b.sub.id}/cards`}>Open flashcards</Link></div></div>}
-      {SUBJECT_IDS.map((id) => <Section key={id} sub={SUBJECTS[id]} />)}
+      <div className="card"><h3>See your progress</h3>
+        <p className="muted">Pick an exam to see how much you have studied, what needs work, and what you have gotten right.</p>
+        <div className="row">{SUBJECT_IDS.map((id) => <button key={id} className={"btn" + (shown === id ? " pri" : "")} aria-pressed={shown === id} onClick={() => setShown(shown === id ? null : id)}>{SUBJECTS[id].name} progress</button>)}</div></div>
+      {shown && <Section key={shown} sub={SUBJECTS[shown]} />}
       <div className="card"><h3>Reminder about the PPR</h3><p>TEA lists Aug 31, 2027 as the sunset of the PPR (T-TEP launches Sept 1, 2027, pending SBEC action). Confirm your deadline with SHSU and TEA.</p></div>
     </div>
   );
