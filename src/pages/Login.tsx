@@ -18,7 +18,7 @@ export default function Login() {
     <main className="login">
       <form className="card" onSubmit={submit}>
         <h1>TExES study hub</h1>
-        <p className="muted">Math 4-8 (115) and PPR EC-12 (160). Log in to save your progress and use it on any device.</p>
+        <p className="muted">by ESTHER BURNETT</p>
         <label>Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         {mode !== "reset" && (
           <label>Password<input type="password" required minLength={8} autoComplete={mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} /></label>
