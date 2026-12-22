@@ -95,3 +95,18 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
 .mopt{padding:0 4px;border:1.5px solid transparent;border-radius:3px}
 .mopt.on{background:#1b241b;color:#cfd9c8}
 .mopt.cursor{border-color:#1b241b;text-decoration:underline}
+.var{font-style:italic;font-family:Georgia,serif}
+.ph{display:inline-block;min-width:.55em;min-height:.8em;border:1px dashed #6b7a6b;border-radius:2px;line-height:.8}
+.uscreen{display:flex;flex-direction:column;gap:2px;font-size:.78rem}
+.utabs{display:flex;gap:6px;opacity:.9}
+.utabs span.on{background:#1b241b;color:#cfd9c8;padding:0 4px}
+.urow{padding:0 4px}
+.urow.on{background:#1b241b;color:#cfd9c8}
+.dgrid .drow{display:grid;grid-template-columns:2.2em 1fr 1fr 1fr;gap:4px;text-align:right}
+.dgrid .drow.t2{grid-template-columns:1fr 1fr}
+.dgrid .drow.dh{border-bottom:1px solid #1b241b}
+.dgrid .di{opacity:.6;text-align:left}
+.dgrid .sel{background:#1b241b;color:#cfd9c8;min-height:1em}
+.ck.var{font-size:.62rem;letter-spacing:-.02em}
+.cdisp{min-height:132px}
+.ck.var{font-size:.7rem;letter-spacing:0;font-style:italic}

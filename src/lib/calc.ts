@@ -6,7 +6,10 @@ type Tok = { k: "n" | "c" | "f" | "b" | "a" | "x" | "o"; v?: number | string };
 export type Angle = "DEG" | "RAD" | "GRAD";
 export type Notation = "NORM" | "SCI" | "ENG";
 export type Decimals = "FLOAT" | number;
-export interface Env { ans?: number; x?: number; angle: Angle }
+export interface Env { ans?: number; vars?: Record<string, number>; angle: Angle }
+// Variable glyphs used inside the entry line: x y z t a b c.
+export const VG = ["ⓧ", "ⓨ", "ⓩ", "ⓣ", "ⓐ", "ⓑ", "ⓒ"];
+export const VN = ["x", "y", "z", "t", "a", "b", "c"];
 
 const FN = ["sin", "cos", "tan", "asin", "acos", "atan", "log", "ln", "sqrt", "abs"];
 const FN_PREFIX = /^(asin|acos|atan|sin|cos|tan|log|ln|sqrt|abs)/;
@@ -41,6 +44,7 @@ function tokenize(input: string): Tok[] {
     let m = /^(\d+\.?\d*|\.\d+)/.exec(rest);
     if (m) { t.push({ k: "n", v: parseFloat(m[1]) }); i += m[1].length; continue; }
     if (c === "π") { t.push({ k: "c", v: Math.PI }); i++; continue; }
+    if (VG.indexOf(c) >= 0) { t.push({ k: "x", v: c }); i++; continue; }
     if (c === "√") { t.push({ k: "f", v: "sqrt" }); i++; continue; }
     m = /^[A-Za-z]+/.exec(rest);
     if (m) {
@@ -52,12 +56,12 @@ function tokenize(input: string): Tok[] {
       if (FN.indexOf(w) >= 0) { t.push({ k: "f", v: w }); i += w.length; continue; }
       if (w.startsWith("nCr") || w.startsWith("nPr")) { t.push({ k: "b", v: w.slice(0, 3) }); i += 3; continue; }
       if (w.startsWith("Ans")) { t.push({ k: "a" }); i += 3; continue; }
+      if (w.startsWith("rand")) { t.push({ k: "c", v: Math.random() }); i += 4; continue; }
       if (w.startsWith("pi")) { t.push({ k: "c", v: Math.PI }); i += 2; continue; }
       if (w[0] === "e") { t.push({ k: "c", v: Math.E }); i++; continue; }
-      if (w[0] === "x") { t.push({ k: "x" }); i++; continue; }
       throw "Syntax error";
     }
-    if ("+−×÷^!(),".indexOf(c) >= 0) { t.push({ k: "o", v: c }); i++; continue; }
+    if ("+−×÷^!(),°′″ʳᵍ".indexOf(c) >= 0) { t.push({ k: "o", v: c }); i++; continue; }
     throw "Syntax error";
   }
   return t;
@@ -126,17 +130,35 @@ export function evaluate(input: string, env: Env): number {
     if (isOp("^")) { p++; const e = unary(); return Math.pow(b, e); }
     return b;
   }
+  const degToCur = (d: number) => (per ? (d * per) / 180 : (d * Math.PI) / 180);
   function postfix(): number {
     let v = primary();
-    while (isOp("!")) { p++; v = fact(v); }
+    for (;;) {
+      if (isOp("!")) { p++; v = fact(v); }
+      else if (isOp("°")) { p++; v = degToCur(v); v += dmsTail(); }
+      else if (isOp("′")) { p++; v = degToCur(v / 60); v += dmsTail(); }
+      else if (isOp("″")) { p++; v = degToCur(v / 3600); }
+      else if (isOp("ʳ")) { p++; v = per ? (v * per) / Math.PI : v; }
+      else if (isOp("ᵍ")) { p++; v = per ? (v * per) / 200 : (v * Math.PI) / 200; }
+      else break;
+    }
     return v;
+  }
+  // 30°15′20″ : numbers right after a degree or minute sign belong to the same angle.
+  function dmsTail(): number {
+    let sum = 0;
+    while (t[p] && t[p].k === "n" && t[p + 1] && t[p + 1].k === "o" && (t[p + 1].v === "′" || t[p + 1].v === "″")) {
+      const n = t[p++].v as number; const u = t[p++].v;
+      sum += degToCur(n / (u === "′" ? 60 : 3600));
+    }
+    return sum;
   }
   function primary(): number {
     const q = t[p];
     if (!q) throw "Syntax error";
     if (q.k === "n" || q.k === "c") { p++; return q.v as number; }
     if (q.k === "a") { p++; if (env.ans === undefined) throw "No Ans yet"; return env.ans; }
-    if (q.k === "x") { p++; if (env.x === undefined) throw "Syntax error"; return env.x; }
+    if (q.k === "x") { p++; return (env.vars && env.vars[VN[VG.indexOf(q.v as string)]]) || 0; }
     if (q.k === "o" && q.v === "(") { p++; const v = expr(); if (isOp(")")) p++; return v; }
     if (q.k === "f") {
       p++;
@@ -174,6 +196,37 @@ export function fmt(v: number, notation: Notation = "NORM", dec: Decimals = "FLO
 }
 
 // Fraction view (like the n/d toggle). Returns null if no small fraction matches.
+// Angle in the current unit shown as degrees, minutes, seconds.
+export function toDMS(v: number, angle: Angle): string {
+  const deg = angle === "DEG" ? v : angle === "RAD" ? (v * 180) / Math.PI : v * 0.9;
+  const secsAll = Math.round(Math.abs(deg) * 3600 * 100) / 100;
+  const d = Math.floor(secsAll / 3600), m = Math.floor((secsAll - d * 3600) / 60);
+  const sec = Math.round((secsAll - d * 3600 - m * 60) * 100) / 100;
+  return (deg < 0 ? "−" : "") + d + "°" + m + "′" + sec + "″";
+}
+
+// Statistics for the data editor. fr holds the frequency of each point.
+export function oneVar(x: number[], fr: number[]) {
+  const n = fr.reduce((a, b) => a + b, 0);
+  if (n <= 0) throw "Data error";
+  const sx = x.reduce((a, v, i) => a + v * fr[i], 0), sx2 = x.reduce((a, v, i) => a + v * v * fr[i], 0);
+  const mean = sx / n;
+  const ss = sx2 - n * mean * mean;
+  return { n, mean, Sx: n > 1 ? Math.sqrt(Math.max(0, ss) / (n - 1)) : NaN, sigx: Math.sqrt(Math.max(0, ss) / n), sx, sx2 };
+}
+export function twoVar(x: number[], y: number[], fr: number[]) {
+  const a = oneVar(x, fr), b = oneVar(y, fr);
+  const sy = b.sx, sy2 = b.sx2;
+  const sxy = x.reduce((acc, v, i) => acc + v * y[i] * fr[i], 0);
+  const n = a.n;
+  const den = n * a.sx2 - a.sx * a.sx;
+  const slope = den === 0 ? NaN : (n * sxy - a.sx * sy) / den;
+  const icpt = (sy - slope * a.sx) / n;
+  const rd = Math.sqrt(den * (n * sy2 - sy * sy));
+  const r = rd === 0 ? NaN : (n * sxy - a.sx * sy) / rd;
+  return { n, xbar: a.mean, Sx: a.Sx, sigx: a.sigx, ybar: b.mean, Sy: b.Sx, sigy: b.sigx, sx: a.sx, sx2: a.sx2, sy, sy2, sxy, slope, icpt, r };
+}
+
 export function frac(v0: number): string | null {
   if (Math.abs(v0 - Math.round(v0)) < 1e-12) return String(Math.round(v0)).replace("-", "−");
   const neg = v0 < 0;
