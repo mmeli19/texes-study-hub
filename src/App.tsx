@@ -1,0 +1,24 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { useAuth } from "./lib/auth";
+import { cloudEnabled } from "./lib/supabase";
+import Layout from "./components/Layout";
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+import SubjectPage from "./pages/SubjectPage";
+
+export default function App() {
+  const { session, ready } = useAuth();
+  if (!ready) return <p className="center muted">Loading...</p>;
+  if (cloudEnabled && !session) return <Login />;
+  return (
+    <Layout>
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/login" element={<Navigate to="/" replace />} />
+        <Route path="/:subject" element={<SubjectPage />} />
+        <Route path="/:subject/:tab" element={<SubjectPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Layout>
+  );
+}

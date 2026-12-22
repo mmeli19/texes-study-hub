@@ -1,0 +1,32 @@
+import type { ReactNode } from "react";
+import { NavLink } from "react-router-dom";
+import { useAuth } from "../lib/auth";
+import { cloudEnabled } from "../lib/supabase";
+import { useStore } from "../lib/store";
+import { SUBJECT_IDS, SUBJECTS } from "../lib/subjects";
+
+export default function Layout({ children }: { children: ReactNode }) {
+  const { session, signOut } = useAuth();
+  const { syncing, error } = useStore();
+  return (
+    <>
+      <header className="top">
+        <b className="brand">TExES study hub</b>
+        <nav className="subnav" aria-label="Subject">
+          <NavLink to="/" end className="st">Progress</NavLink>
+          {SUBJECT_IDS.map((s) => <NavLink key={s} to={`/${s}`} className="st">{SUBJECTS[s].short}</NavLink>)}
+        </nav>
+        <div className="who">
+          {cloudEnabled ? (
+            <>
+              <span className="muted small">{syncing ? "Saving..." : error ? "Not saved" : "Saved"} · {session?.user.email}</span>
+              <button className="btn sm" onClick={signOut}>Log out</button>
+            </>
+          ) : <span className="muted small">Local mode (no account configured)</span>}
+        </div>
+      </header>
+      {error && <div className="alert">{error}</div>}
+      <main className="wrap">{children}</main>
+    </>
+  );
+}

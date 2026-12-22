@@ -1,7 +1,39 @@
-# TExES study hub
+# TExES Study Hub
 
-One-page study tool for the TExES Mathematics 4-8 (115) and PPR EC-12 (160) exams: spaced-repetition flashcards, random timed practice exams, weak-spot tracking, study plans and a progress tracker.
+Study app for the TExES Mathematics 4-8 (115) and PPR EC-12 (160) exams, with accounts and cloud-saved progress.
 
-Questions and cards are original study material written from the public NES framework. They are not official TExES items.
+- Flashcards with spaced repetition, by exam domain
+- Random timed practice exams (100 / 50 / 25 questions) at the real domain weights
+- Weak-spot tracking and a drill for the questions you miss
+- Progress dashboard for each exam
+- Email/password and Google sign-in; progress syncs across devices
 
-Progress is saved in your browser only (localStorage).
+Cards and questions are original study material written from the public NES frameworks. They are not official TExES items.
+
+Stack: React + TypeScript (Vite), Supabase (auth + Postgres), Vercel (hosting).
+
+## Setup
+
+### 1. Supabase (free)
+1. Create a project at https://supabase.com.
+2. SQL Editor: paste and run `supabase/schema.sql`. This creates the `progress` table and row-level security so each user can only read and write their own rows.
+3. Project Settings, API: copy the **Project URL** and the **anon public** key.
+4. Authentication, Providers: Email is on by default. For Google, create an OAuth client in Google Cloud (type: Web application), add Supabase's callback URL shown on the Google provider page as an authorized redirect URI, then paste the client ID and secret into Supabase.
+5. Authentication, URL Configuration: set **Site URL** to your Vercel address and add it (and `http://localhost:5173`) under Redirect URLs.
+
+### 2. Vercel (free)
+1. Import this GitHub repo at https://vercel.com/new (framework preset: Vite).
+2. Add environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+3. Deploy. `vercel.json` already routes all paths to the app.
+
+### Local development
+```
+npm install
+cp .env.example .env   # fill in the two values
+npm run dev
+```
+With no `.env` the app runs in local mode: no login, progress saved in this browser only.
+
+## Notes
+- The anon key is meant to be public. Security comes from the row-level-security policies in `supabase/schema.sql`. Never put the `service_role` key in this project.
+- Not rebuilt yet from the earlier prototype: the Practice-skills lessons, the Calculator lab and the on-screen calculator/formulas panel for the Math exam.
