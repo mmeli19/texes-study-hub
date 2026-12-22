@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
-import { evaluate, fmt, fracParts, oneVar, toDMS, twoVar, VG, VN } from "../lib/calc";
+import { evaluate, evaluateExact, fmt, fracParts, oneVar, toDMS, twoVar, VG, VN } from "../lib/calc";
+import type { Ex, Q } from "../lib/calc";
 import type { Angle, Decimals, Notation } from "../lib/calc";
 import { OFFICIAL_CALC_URL } from "../lib/formulas";
 
@@ -52,7 +53,7 @@ function choose(set: Settings, r: number, opt: string): Settings {
   return { ...set, mathprint: opt === "MATHPRINT" };
 }
 
-interface Line { s: string; val?: number; asFrac?: boolean; mixed?: boolean; dms?: boolean; err?: string }
+interface Line { s: string; val?: number; ex?: Ex; asFrac?: boolean; mixed?: boolean; dms?: boolean; err?: string }
 type UI =
   | { k: "menu"; id: "prb" | "angle" | "recall" | "clearvar" | "stat"; tab: number; sel: number }
   | { k: "data"; r: number; c: number; buf: string }
@@ -63,7 +64,7 @@ type UI =
   | { k: "tbl"; top: number; xs: number[]; buf: string };
 interface TblSet { start: number; step: number; ask: boolean }
 interface CS {
-  s: string; cur: number; ans?: number; val?: number; asFrac: boolean; mixed: boolean; dms: boolean; err?: string; justEval: boolean; second: boolean;
+  s: string; cur: number; ans?: number; val?: number; ex?: Ex; asFrac: boolean; mixed: boolean; dms: boolean; err?: string; justEval: boolean; second: boolean;
   set: Settings; modeOpen: boolean; mr: number; mc: number; hist: Line[];
   vars: Record<string, number>; lastVar: number; ui?: UI; lists: (number | null)[][]; tf: string; tbl: TblSet; off: boolean;
 }
@@ -115,9 +116,9 @@ function insert(cs: CS, text: string, off = text.length): CS {
   let base = cs;
   if (cs.justEval) {
     const opStart = /^( nCr | nPr |[+×÷^!−▸°′″ʳᵍ])/.test(text);
-    const hist = cs.s ? [...cs.hist, { s: cs.s, val: cs.val, asFrac: cs.asFrac, mixed: cs.mixed, dms: cs.dms, err: cs.err }] : cs.hist;
+    const hist = cs.s ? [...cs.hist, { s: cs.s, val: cs.val, ex: cs.ex, asFrac: cs.asFrac, mixed: cs.mixed, dms: cs.dms, err: cs.err }] : cs.hist;
     const s = opStart && cs.ans !== undefined ? "Ans" : "";
-    base = { ...cs, hist, s, cur: s.length, err: undefined, val: undefined, justEval: false, mixed: false, dms: false };
+    base = { ...cs, hist, s, cur: s.length, err: undefined, val: undefined, justEval: false, mixed: false, dms: false, ex: undefined };
   }
   return { ...base, s: base.s.slice(0, base.cur) + text + base.s.slice(base.cur), cur: base.cur + off, second: false };
 }
@@ -382,6 +383,7 @@ function step0(cs: CS, a: string): CS {
   }
   if (a === "fd") {
     if (cs.val === undefined || !cs.justEval) return { ...cs, second: false };
+    if (cs.ex) return { ...cs, asFrac: !cs.asFrac, second: false };
     if (cs.second) return fracParts(cs.val) ? { ...cs, asFrac: true, mixed: !cs.mixed, second: false } : { ...cs, second: false };
     return fracParts(cs.val) ? { ...cs, asFrac: !cs.asFrac, mixed: false } : cs;
   }
@@ -397,7 +399,9 @@ function step0(cs: CS, a: string): CS {
       if (!body) throw "Syntax error";
       const v = evaluate(toExpr(body), { ans: cs.ans, vars: cs.vars, angle: cs.set.angle });
       const vars = sto ? { ...cs.vars, [VN[VG.indexOf(sto[2])]]: v } : cs.vars;
-      return { ...cs, vars, ans: v, val: v, err: undefined, dms, mixed: false, asFrac: !sto && !dms && body.includes(FO) && !!fracParts(v), justEval: true, second: false };
+      const ex = !sto && !dms ? evaluateExact(toExpr(body), { ans: cs.ans, vars: cs.vars, angle: cs.set.angle }) : null;
+      const exact = ex && ex.rad.length ? ex : undefined;
+      return { ...cs, vars, ans: v, val: v, ex: exact, err: undefined, dms, mixed: false, asFrac: !!exact || (!sto && !dms && body.includes(FO) && !!fracParts(v)), justEval: true, second: false };
     } catch (e) {
       return { ...cs, err: typeof e === "string" ? e : "Syntax error", val: undefined, justEval: true, second: false };
     }
@@ -448,11 +452,31 @@ function draw(s: string, cur: number, classic = false): ReactNode {
   return seq("\u0000");
 }
 
+function qNode(c: Q, mathprint: boolean): ReactNode {
+  const n = Math.abs(c[0]);
+  return c[1] === 1 ? <>{n}</> : mathprint ? <span className="frac"><span className="num">{n}</span><span className="den">{c[1]}</span></span> : <>{n}⌟{c[1]}</>;
+}
+function ExactView({ ex, mathprint }: { ex: Ex; mathprint: boolean }) {
+  const parts: { neg: boolean; node: ReactNode }[] = [];
+  if (ex.rat[0] !== 0) parts.push({ neg: ex.rat[0] < 0, node: qNode(ex.rat, mathprint) });
+  ex.rad.forEach(([n, c]) => {
+    const coef = Math.abs(c[0]) === 1 && c[1] === 1 ? null : qNode(c, mathprint);
+    const root = mathprint ? <span className="rad"><span className="rs">√</span><span className="rc">{n}</span></span> : <>√({n})</>;
+    parts.push({ neg: c[0] < 0, node: <>{coef}{root}</> });
+  });
+  return (
+    <span className="rf">
+      {parts.map((p, i) => <span key={i}>{i === 0 ? (p.neg ? "−" : "") : p.neg ? "−" : "+"}{p.node}</span>)}
+    </span>
+  );
+}
+
 function Result({ l, set }: { l: Line; set: Settings }) {
   if (l.err) return <span>{l.err}</span>;
   if (l.val === undefined) return null;
+  if (l.ex && l.asFrac) return <ExactView ex={l.ex} mathprint={set.mathprint} />;
   if (l.dms) return <span>{toDMS(l.val, set.angle)}</span>;
-  const f = l.asFrac ? fracParts(l.val) : null;
+  const f = l.asFrac && !l.ex ? fracParts(l.val) : null;
   if (f) {
     const sign = f.neg ? "−" : "";
     const w = Math.floor(f.n / f.d), r = f.n % f.d;
@@ -556,7 +580,7 @@ export default function Calculator() {
     if (map[k]) { e.preventDefault(); press(map[k]); return; }
     if (/^[0-9.+()^!]$/.test(k)) { e.preventDefault(); press(k === "^" ? "k:@pow" : "k:" + k); }
   };
-  const cur: Line = { s: cs.s, val: cs.val, asFrac: cs.asFrac, mixed: cs.mixed, dms: cs.dms, err: cs.err };
+  const cur: Line = { s: cs.s, val: cs.val, ex: cs.ex, asFrac: cs.asFrac, mixed: cs.mixed, dms: cs.dms, err: cs.err };
   return (
     <div className="calc" tabIndex={0} onKeyDown={onKey} aria-label="Scientific calculator">
       <div className="cdisp">

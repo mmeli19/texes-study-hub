@@ -265,3 +265,129 @@ export function fracParts(v0: number): { neg: boolean; n: number; d: number } | 
   }
   return null;
 }
+
+// ---------- Exact radical results ----------
+// An exact value is  rat + sum(coef * sqrt(n))  with rational coefficients and square-free n > 1.
+// Used only to show answers like 15 − 3√10. Anything it cannot handle returns null and the decimal is shown.
+export type Q = [number, number]; // numerator, denominator (denominator > 0)
+export interface Ex { rat: Q; rad: [number, Q][] } // rad sorted by n
+
+const gcd = (a: number, b: number): number => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+const q = (n: number, d = 1): Q => { if (d === 0) throw "Divide by 0"; if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return [n / g, d / g]; };
+const qadd = (a: Q, b: Q) => q(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
+const qmul = (a: Q, b: Q) => q(a[0] * b[0], a[1] * b[1]);
+const qinv = (a: Q) => q(a[1], a[0]);
+const isZero = (a: Q) => a[0] === 0;
+const SAFE = 1e9;
+const chk = (x: Q): Q => { if (Math.abs(x[0]) > SAFE || x[1] > SAFE) throw "unsupported"; return x; };
+
+// split n = k^2 * s with s square-free
+function sqfree(n: number): [number, number] {
+  let k = 1, s = n;
+  for (let f = 2; f * f <= s; f++) while (s % (f * f) === 0) { s /= f * f; k *= f; }
+  return [k, s];
+}
+function norm(rat: Q, map: Map<number, Q>): Ex {
+  const rad: [number, Q][] = [];
+  [...map.entries()].sort((a, b) => a[0] - b[0]).forEach(([n, c]) => { if (!isZero(c)) rad.push([n, c]); });
+  return { rat, rad };
+}
+const toMap = (e: Ex) => new Map<number, Q>(e.rad);
+function eadd(a: Ex, b: Ex, sign = 1): Ex {
+  const m = toMap(a);
+  b.rad.forEach(([n, c]) => m.set(n, qadd(m.get(n) || q(0), sign === 1 ? c : q(-c[0], c[1]))));
+  return norm(chk(qadd(a.rat, sign === 1 ? b.rat : q(-b.rat[0], b.rat[1]))), m);
+}
+function emul(a: Ex, b: Ex): Ex {
+  let rat = qmul(a.rat, b.rat);
+  const m = new Map<number, Q>();
+  const put = (n: number, c: Q) => m.set(n, qadd(m.get(n) || q(0), c));
+  a.rad.forEach(([n, c]) => put(n, qmul(c, b.rat)));
+  b.rad.forEach(([n, c]) => put(n, qmul(c, a.rat)));
+  a.rad.forEach(([n, c]) => b.rad.forEach(([m2, d]) => {
+    const [k, s] = sqfree(n * m2);
+    const cd = qmul(qmul(c, d), q(k));
+    if (s === 1) rat = qadd(rat, cd); else put(s, cd);
+  }));
+  m.forEach((v) => chk(v));
+  return norm(chk(rat), m);
+}
+const eq = (n: Q): Ex => ({ rat: n, rad: [] });
+function ediv(a: Ex, b: Ex): Ex {
+  if (b.rad.length === 0) { if (isZero(b.rat)) throw "Divide by 0"; return emul(a, eq(qinv(b.rat))); }
+  // denominators of the form p + r*sqrt(n): multiply by the conjugate
+  if (b.rad.length === 1) {
+    const [n, c] = b.rad[0];
+    const conj: Ex = { rat: b.rat, rad: [[n, q(-c[0], c[1])]] };
+    const den = emul(b, conj); // rational
+    if (den.rad.length || isZero(den.rat)) throw "unsupported";
+    return emul(emul(a, conj), eq(qinv(den.rat)));
+  }
+  throw "unsupported";
+}
+
+export function evaluateExact(input: string, env: Env): Ex | null {
+  try {
+    const t = tokenize(input);
+    let p = 0;
+    const isOp = (v: string) => !!t[p] && t[p].k === "o" && t[p].v === v;
+    const startsPrimary = () => { const x = t[p]; return !!x && (x.k === "n" || x.k === "f" || x.k === "a" || x.k === "x" || (x.k === "o" && x.v === "(")); };
+    const toQ = (v: number): Q => {
+      if (Math.abs(v - Math.round(v)) < 1e-12) return q(Math.round(v));
+      const f = fracParts(v);
+      if (!f) throw "unsupported";
+      return q(f.neg ? -f.n : f.n, f.d);
+    };
+    const expr = (): Ex => {
+      let v = term();
+      while (isOp("+") || isOp("−")) { const o = t[p++].v; const r = term(); v = eadd(v, r, o === "+" ? 1 : -1); }
+      return v;
+    };
+    const term = (): Ex => {
+      let v = unary();
+      for (;;) {
+        if (isOp("×")) { p++; v = emul(v, unary()); }
+        else if (isOp("÷")) { p++; v = ediv(v, unary()); }
+        else if (startsPrimary()) v = emul(v, unary());
+        else break;
+      }
+      return v;
+    };
+    const unary = (): Ex => {
+      if (isOp("−")) { p++; return emul(unary(), eq(q(-1))); }
+      if (isOp("+")) { p++; return unary(); }
+      const b = primary();
+      if (isOp("^")) {
+        p++;
+        const e = unary();
+        if (e.rad.length || e.rat[1] !== 1 || Math.abs(e.rat[0]) > 12) throw "unsupported";
+        let r = eq(q(1));
+        for (let i = 0; i < Math.abs(e.rat[0]); i++) r = emul(r, b);
+        return e.rat[0] < 0 ? ediv(eq(q(1)), r) : r;
+      }
+      return b;
+    };
+    const primary = (): Ex => {
+      const x = t[p];
+      if (!x) throw "unsupported";
+      if (x.k === "n") { p++; const s = String(x.v); const dot = s.indexOf("."); if (dot < 0) return eq(q(Number(s))); const dec = s.length - dot - 1; return eq(q(Math.round(Number(s) * Math.pow(10, dec)), Math.pow(10, dec))); }
+      if (x.k === "a") { p++; if (env.ans === undefined) throw "unsupported"; return eq(toQ(env.ans)); }
+      if (x.k === "x") { p++; return eq(toQ((env.vars && env.vars[VN[VG.indexOf(x.v as string)]]) || 0)); }
+      if (x.k === "o" && x.v === "(") { p++; const v = expr(); if (isOp(")")) p++; return v; }
+      if (x.k === "f" && x.v === "sqrt") {
+        p++;
+        let a: Ex;
+        if (isOp("(")) { p++; a = expr(); if (isOp(")")) p++; } else a = unary();
+        if (a.rad.length || a.rat[0] < 0) throw "unsupported";
+        const [pn, qd] = a.rat; // sqrt(p/q) = sqrt(p*q)/q
+        const [k, s] = sqfree(pn * qd);
+        const c = q(k, qd);
+        return s === 1 ? eq(c) : norm(q(0), new Map([[s, c]]));
+      }
+      throw "unsupported";
+    };
+    const v = expr();
+    if (p < t.length) return null;
+    return v;
+  } catch { return null; }
+}
