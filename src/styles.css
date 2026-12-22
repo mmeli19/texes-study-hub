@@ -71,7 +71,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
 .cdisp .hl{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:1.6em;font-size:1.05rem;flex-wrap:wrap}
 .cdisp .hl.r{justify-content:flex-end;font-size:1.35rem;min-height:2.2em}
 .ent{display:inline-flex;align-items:center;flex-wrap:wrap}
-.cdisp sup{font-size:.7em;line-height:0;position:relative;top:-.55em;min-width:.5em;display:inline-block}
+.cdisp sup{font-size:.7em;line-height:1;vertical-align:top;position:static;min-width:.5em;display:inline-block;margin-left:1px}
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15}
 .frac .num{border-bottom:1.5px solid currentColor;padding:0 .2em;min-width:.7em;text-align:center;display:inline-flex;align-items:center;justify-content:center}
 .frac .den{padding:0 .2em;min-width:.7em;text-align:center;display:inline-flex;align-items:center;justify-content:center}
@@ -110,3 +110,6 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
 .ck.var{font-size:.62rem;letter-spacing:-.02em}
 .cdisp{min-height:132px}
 .ck.var{font-size:.7rem;letter-spacing:0;font-style:italic}
+.frac .num,.frac .den{line-height:1.3;padding-top:.1em;padding-bottom:.1em}
+.frac .num{padding-bottom:.18em}
+.frac .den{padding-top:.18em}
