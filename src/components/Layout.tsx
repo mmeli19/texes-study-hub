@@ -14,6 +14,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <b className="brand">TExES study hub</b>
         <nav className="subnav" aria-label="Subject">
           <NavLink to="/" end className="st">Progress</NavLink>
+          <NavLink to="/roadmap" className="st">Roadmap</NavLink>
           {SUBJECT_IDS.map((s) => <NavLink key={s} to={`/${s}`} className="st">{SUBJECTS[s].short}</NavLink>)}
         </nav>
         <div className="who">

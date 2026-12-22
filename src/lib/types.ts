@@ -17,3 +17,6 @@ export interface TestsData { hist: Record<string, RunRec[]>; active: ActiveExam 
 export interface WeakQ { id: string; m: number; s: number; k: number; cause: string; last: string }
 export interface WeakData { q: Record<string, WeakQ>; c: Record<string, { s: number; m: number }> }
 export type SeenData = Record<string, number>;
+
+export interface QuizRec { date: string; score: number; total: number }
+export type QuizData = Record<string, QuizRec[]>;

@@ -3,6 +3,8 @@
 Study app for the TExES Mathematics 4-8 (115) and PPR EC-12 (160) exams, with accounts and cloud-saved progress.
 
 - Flashcards with spaced repetition, by exam domain
+- 20-question section quizzes, freshly randomized each time
+- A dated roadmap (start Dec 28, ready by May 30) that checks itself off from your progress
 - Random timed practice exams (100 / 50 / 25 questions) at the real domain weights
 - Weak-spot tracking and a drill for the questions you miss
 - Progress dashboard for each exam
@@ -16,7 +18,7 @@ Stack: React + TypeScript (Vite), Supabase (auth + Postgres), Vercel (hosting).
 
 ### 1. Supabase (free)
 1. Create a project at https://supabase.com.
-2. SQL Editor: paste and run `supabase/schema.sql`. This creates the `progress` table and row-level security so each user can only read and write their own rows.
+2. SQL Editor: paste and run `supabase/schema.sql`. (If you already ran an older version, run the commented `alter table` lines at the bottom of that file once.) This creates the `progress` table and row-level security so each user can only read and write their own rows.
 3. Project Settings, API: copy the **Project URL** and the **anon public** key.
 4. Authentication, Providers: Email is on by default. For Google, create an OAuth client in Google Cloud (type: Web application), add Supabase's callback URL shown on the Google provider page as an authorized redirect URI, then paste the client ID and secret into Supabase.
 5. Authentication, URL Configuration: set **Site URL** to your Vercel address and add it (and `http://localhost:5173`) under Redirect URLs.

@@ -3,7 +3,7 @@ import { useAuth } from "./auth";
 import { supabase } from "./supabase";
 import type { SubjectId } from "./types";
 
-export type Key = "srs" | "tests" | "seen" | "weak";
+export type Key = "srs" | "tests" | "seen" | "weak" | "quizzes";
 interface Entry { data: unknown; ts: number }
 type Mem = Record<string, Entry>;
 interface StoreCtx {

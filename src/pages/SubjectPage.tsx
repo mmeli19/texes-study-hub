@@ -2,11 +2,12 @@ import { NavLink, Navigate, useParams } from "react-router-dom";
 import { SUBJECTS } from "../lib/subjects";
 import type { SubjectId } from "../lib/types";
 import Flashcards from "../components/Flashcards";
+import Quizzes from "../components/Quizzes";
 import Exams from "../components/Exams";
 import Weak from "../components/Weak";
 import Plan from "../components/Plan";
 
-const TABS = [["cards", "Flashcards"], ["exams", "Practice exams"], ["weak", "Weak spots"], ["plan", "Study plan"]] as const;
+const TABS = [["cards", "Flashcards"], ["quiz", "Section quizzes"], ["exams", "Practice exams"], ["weak", "Weak spots"], ["plan", "Study plan"]] as const;
 
 export default function SubjectPage() {
   const { subject, tab } = useParams();
@@ -20,6 +21,7 @@ export default function SubjectPage() {
         {TABS.map(([t, label]) => <NavLink key={t} to={`/${sub.id}/${t}`} className="tab">{label}</NavLink>)}
       </nav>
       {tab === "cards" && <Flashcards sub={sub} />}
+      {tab === "quiz" && <Quizzes sub={sub} />}
       {tab === "exams" && <Exams sub={sub} />}
       {tab === "weak" && <Weak sub={sub} />}
       {tab === "plan" && <Plan sub={sub} />}

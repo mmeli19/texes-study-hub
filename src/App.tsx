@@ -4,6 +4,7 @@ import { cloudEnabled } from "./lib/supabase";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import Roadmap from "./pages/Roadmap";
 import SubjectPage from "./pages/SubjectPage";
 
 export default function App() {
@@ -14,6 +15,7 @@ export default function App() {
     <Layout>
       <Routes>
         <Route path="/" element={<Dashboard />} />
+        <Route path="/roadmap" element={<Roadmap />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="/:subject" element={<SubjectPage />} />
         <Route path="/:subject/:tab" element={<SubjectPage />} />

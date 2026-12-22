@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useStore } from "../lib/store";
 import { counts, emptySrs, emptyTests, emptyWeak, pct, streak, today } from "../lib/logic";
 import { SUBJECTS, SUBJECT_IDS } from "../lib/subjects";
-import type { Subject, SrsData, TestsData, WeakData } from "../lib/types";
+import type { QuizData, Subject, SrsData, TestsData, WeakData } from "../lib/types";
 
 type Tone = "warn" | "mid" | "good";
 function statusOf(studied: number, total: number, acc: number, n: number): [string, Tone, number] {
@@ -17,16 +17,18 @@ function useAnalysis(sub: Subject) {
   const srs = get<SrsData>(sub.id, "srs", emptySrs());
   const tests = get<TestsData>(sub.id, "tests", emptyTests());
   const weak = get<WeakData>(sub.id, "weak", emptyWeak());
+  const quiz = get<QuizData>(sub.id, "quizzes", {});
   const nd = sub.doms.length;
   const runs = Object.keys(tests.hist).flatMap((k) => tests.hist[k]).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const dm = sub.doms.map((d, i) => { const c = counts(sub, srs, i); return { ...d, ...c, right: 0, seen: 0 }; });
   runs.forEach((r) => { for (let d = 0; d < nd; d++) { dm[d].right += r.dom[d] || 0; dm[d].seen += r.tot[d] || 0; } });
+  Object.entries(quiz).forEach(([d, h]) => h.forEach((r) => { const i = +d; if (dm[i]) { dm[i].right += r.score; dm[i].seen += r.total; } }));
   const all = counts(sub, srs, -1);
   const comps = Object.entries(weak.c).filter(([, x]) => x.s >= 3).map(([c, x]) => ({ c, m: x.m, s: x.s, p: pct(x.m, x.s) })).filter((x) => x.p >= 25).sort((a, b) => b.p - a.p).slice(0, 6);
   const open = Object.values(weak.q).filter((e) => e.m > 0 && e.k < 2).length;
   const full = runs.filter((r) => r.total >= 100);
   const gate = full.length >= 2 && full.slice(-2).every((r) => pct(r.score, r.total) >= 90 && r.tot.every((t, d) => !t || pct(r.dom[d], t) >= 80));
-  return { srs, runs, dm, all, comps, open, gate, fullN: full.length };
+  return { quiz, srs, runs, dm, all, comps, open, gate, fullN: full.length };
 }
 
 function Section({ sub }: { sub: Subject }) {
@@ -47,16 +49,17 @@ function Section({ sub }: { sub: Subject }) {
         <div className="stat"><b>{A.open}</b><span>missed questions still open</span></div>
         <div className="stat"><b>{streak(A.srs)}</b><span>day streak ({days} days, {reviews} reviews)</span></div>
       </div>
-      <div className="scroll"><table><thead><tr><th>Domain</th><th>Cards started</th><th>Well learned</th><th>Due</th><th>Exam accuracy</th><th>Status</th></tr></thead><tbody>
+      <div className="scroll"><table><thead><tr><th>Domain</th><th>Cards started</th><th>Well learned</th><th>Due</th><th>Last section quiz</th><th>Quiz + exam accuracy</th><th>Status</th></tr></thead><tbody>
         {A.dm.map((d, i) => { const acc = pct(d.right, d.seen), st = statusOf(d.studied, d.total, acc, d.seen); return (
           <tr key={i}><td><b>{d.name}</b><br /><span className="muted small">{d.w}</span></td>
             <td>{d.studied}/{d.total}<div className="bar"><i style={{ width: pct(d.studied, d.total) + "%" }} /></div></td>
             <td>{d.mature}<div className="bar g"><i style={{ width: pct(d.mature, d.total) + "%" }} /></div></td>
             <td>{d.due}</td>
-            <td>{d.seen ? <>{acc}% <span className="muted small">({d.right}/{d.seen})</span><div className={"bar " + (acc < 70 ? "w" : acc < 85 ? "m" : "g")}><i style={{ width: acc + "%" }} /></div></> : <span className="muted small">no exam data</span>}</td>
+            <td>{(() => { const h = A.quiz[i]; if (!h?.length) return <span className="muted small">not taken</span>; const r = h[h.length - 1], p = pct(r.score, r.total); return <span className={"tag " + (p >= 85 ? "good" : "warn")}>{p}%</span>; })()}</td>
+            <td>{d.seen ? <>{acc}% <span className="muted small">({d.right}/{d.seen})</span><div className={"bar " + (acc < 70 ? "w" : acc < 85 ? "m" : "g")}><i style={{ width: acc + "%" }} /></div></> : <span className="muted small">no data yet</span>}</td>
             <td><span className={"tag " + st[1]}>{st[0]}</span></td></tr>); })}
       </tbody></table></div>
-      <p className="muted small">Status is my own rule of thumb, not NES's: under 70% on exam questions in a domain is "needs work", 70-84% is "getting there", 85%+ is "strong", and it needs at least 3 answers in the domain.</p>
+      <p className="muted small">Status is my own rule of thumb, not NES's: under 70% on quiz and exam questions in a domain is "needs work", 70-84% is "getting there", 85%+ is "strong", and it needs at least 3 answers in the domain.</p>
       <div className="row"><span className={"tag " + (A.gate ? "good" : "warn")}>{A.gate ? "Meets my readiness gate" : "Not at my readiness gate yet"}</span>
         <span className="muted small">Gate (mine, not NES's): 90%+ on two full 100-question exams in a row, no domain under 80%. Repeated questions inflate scores.</span></div>
       {A.comps.length ? <><h3>Competencies you miss most</h3><ul>{A.comps.map((x) => <li key={x.c}><b>{x.c}</b> {sub.cn[x.c]}: missed {x.m} of {x.s} ({x.p}%)</li>)}</ul></> : <p className="muted">No competency has 3 or more answers with 25%+ missed yet. Take a practice exam so there is data.</p>}

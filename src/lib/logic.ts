@@ -116,3 +116,18 @@ export function recordWeak(w: WeakData, qs: ExamQ[], ans: number[]): WeakData {
   });
   return n;
 }
+
+// ---------- section quizzes ----------
+export const QUIZ_LEN = 20;
+export function buildQuiz(sub: Subject, dom: number, seen: SeenData, n = QUIZ_LEN): ExamQ[] {
+  // Unseen questions first (random among equals), capped per question type, then shuffled again.
+  const cand = shuffle(sub.pool.filter((q) => q.d === dom)).sort((x, y) => (seen[x.id] || 0) - (seen[y.id] || 0));
+  const pick: Q[] = [], rest: Q[] = [], gc: Record<string, number> = {};
+  cand.forEach((q) => { if (pick.length < n && (gc[q.g] || 0) < 1) { pick.push(q); gc[q.g] = 1; } else rest.push(q); });
+  for (let i = 0; pick.length < n && i < rest.length; i++) pick.push(rest[i]);
+  return shuffle(pick).map((q) => {
+    const order = shuffle([0, 1, 2, 3]);
+    return { id: q.id, d: q.d, c: q.c, q: q.q, o: order.map((k) => q.o[k]), a: order.indexOf(q.a), e: q.e };
+  });
+}
+export const PASS_QUIZ = 85;
