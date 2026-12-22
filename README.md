@@ -39,3 +39,10 @@ With no `.env` the app runs in local mode: no login, progress saved in this brow
 ## Notes
 - The anon key is meant to be public. Security comes from the row-level-security policies in `supabase/schema.sql`. Never put the `service_role` key in this project.
 - Not rebuilt yet from the earlier prototype: the Practice-skills lessons, the Calculator lab and the on-screen calculator/formulas panel for the Math exam.
+
+## Security notes
+- The browser only ever holds the public anon key. Every table row is protected by row-level security (a user can only touch their own rows), anonymous access to the table is revoked, and each saved blob is capped at 1 MB.
+- Account deletion runs through a `security definer` function that can only delete the signed-in user (tested, including that anonymous callers are refused).
+- `vercel.json` sends a Content-Security-Policy (scripts only from this site, network calls only to this site and the Supabase project), plus HSTS, no-framing, no-sniffing, and a strict referrer policy. If you change the Supabase project URL, update `connect-src` there.
+- `npm audit` reports 0 known vulnerabilities as of Dec 22, 2026. Run it again before big changes.
+- Never put the Supabase `service_role` key or any secret in this repo or in Vercel env vars that start with `VITE_`.

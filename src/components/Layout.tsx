@@ -21,6 +21,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           {cloudEnabled ? (
             <>
               <span className="muted small">{syncing ? "Saving..." : error ? "Not saved" : "Saved"} · {session?.user.email}</span>
+              <NavLink to="/account" className="btn sm">Account</NavLink>
               <button className="btn sm" onClick={signOut}>Log out</button>
             </>
           ) : <span className="muted small">Local mode (no account configured)</span>}

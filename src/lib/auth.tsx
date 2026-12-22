@@ -9,6 +9,7 @@ interface AuthCtx {
   google(): Promise<string | null>;
   reset(email: string): Promise<string | null>;
   signOut(): Promise<void>;
+  deleteAccount(): Promise<string | null>;
 }
 const Ctx = createContext<AuthCtx>(null as unknown as AuthCtx);
 export const useAuth = () => useContext(Ctx);
@@ -34,6 +35,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async google() { return msg((await supabase!.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } })).error); },
     async reset(email) { return msg((await supabase!.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })).error) ?? "Reset link sent. Check your email."; },
     async signOut() { await supabase?.auth.signOut(); },
+    async deleteAccount() {
+      if (!supabase || !session) return "You are not signed in.";
+      const uid = session.user.id;
+      const { error } = await supabase.rpc("delete_my_account");
+      if (error) return error.message;
+      try { localStorage.removeItem(`texes-hub:${uid}`); } catch { /* ignore */ }
+      await supabase.auth.signOut();
+      return null;
+    },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
