@@ -8,7 +8,7 @@ Study app for the TExES Mathematics 4-8 (115) and PPR EC-12 (160) exams, with ac
 - Random timed practice exams (100 / 50 / 25 questions) at the real domain weights
 - Weak-spot tracking and a drill for the questions you miss
 - Progress dashboard for each exam
-- Email/password sign-in; progress syncs across devices
+- Email/password and Google sign-in; progress syncs across devices
 
 Cards and questions are original study material written from the public NES frameworks. They are not official TExES items.
 
@@ -20,7 +20,7 @@ Stack: React + TypeScript (Vite), Supabase (auth + Postgres), Vercel (hosting).
 1. Create a project at https://supabase.com.
 2. SQL Editor: paste and run `supabase/schema.sql`. (If you already ran an older version, run the commented `alter table` lines at the bottom of that file once.) This creates the `progress` table and row-level security so each user can only read and write their own rows.
 3. Project Settings, API: copy the **Project URL** and the **anon public** key.
-4. Authentication, Providers: Email is on by default. (Google sign-in code exists in src/lib/auth.tsx but the button is removed; it needs a Google OAuth client.)
+4. Authentication, Providers: Email is on by default. For Google, create an OAuth client in Google Cloud (type: Web application), add Supabase's callback URL shown on the Google provider page as an authorized redirect URI, then paste the client ID and secret into Supabase.
 5. Authentication, URL Configuration: set **Site URL** to your Vercel address and add it (and `http://localhost:5173`) under Redirect URLs.
 
 ### 2. Vercel (free)

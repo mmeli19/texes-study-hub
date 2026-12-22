@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useAuth } from "../lib/auth";
 
 export default function Login() {
-  const { signIn, signUp, reset } = useAuth();
+  const { signIn, signUp, google, reset } = useAuth();
   const [mode, setMode] = useState<"in" | "up" | "reset">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,6 +24,7 @@ export default function Login() {
           <label>Password<input type="password" required minLength={8} autoComplete={mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} /></label>
         )}
         <button className="btn pri" disabled={busy}>{mode === "in" ? "Log in" : mode === "up" ? "Create account" : "Send reset link"}</button>
+        {mode !== "reset" && <button type="button" className="btn" onClick={async () => setMsg(await google())}>Continue with Google</button>}
         {msg && <p className="notice" role="status">{msg}</p>}
         <div className="row small">
           {mode !== "in" && <button type="button" className="link" onClick={() => setMode("in")}>Log in</button>}
