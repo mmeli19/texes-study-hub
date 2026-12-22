@@ -3,7 +3,10 @@
 // This is my own parser (recursive descent), not the NES calculator's code.
 
 type Tok = { k: "n" | "c" | "f" | "b" | "a" | "x" | "o"; v?: number | string };
-export interface Env { ans?: number; x?: number; deg: boolean }
+export type Angle = "DEG" | "RAD" | "GRAD";
+export type Notation = "NORM" | "SCI" | "ENG";
+export type Decimals = "FLOAT" | number;
+export interface Env { ans?: number; x?: number; angle: Angle }
 
 const FN = ["sin", "cos", "tan", "asin", "acos", "atan", "log", "ln", "sqrt", "abs"];
 const FN_PREFIX = /^(asin|acos|atan|sin|cos|tan|log|ln|sqrt|abs)/;
@@ -68,15 +71,17 @@ export function evaluate(input: string, env: Env): number {
     const q = t[p];
     return !!q && (q.k === "n" || q.k === "c" || q.k === "f" || q.k === "a" || q.k === "x" || (q.k === "o" && q.v === "("));
   };
-  const r2d = (x: number) => (env.deg ? (x * Math.PI) / 180 : x);
-  const d2r = (x: number) => (env.deg ? (x * 180) / Math.PI : x);
+  const per = env.angle === "DEG" ? 180 : env.angle === "GRAD" ? 200 : 0; // units in half a turn
+  const r2d = (x: number) => (per ? (x * Math.PI) / per : x);
+  const d2r = (x: number) => (per ? (x * per) / Math.PI : x);
 
   function fn(name: string, a: number): number {
     switch (name) {
       case "sin": return Math.sin(r2d(a));
       case "cos": return Math.cos(r2d(a));
       case "tan":
-        if (env.deg && Math.abs((a - 90) % 180) < 1e-12) throw "Math error";
+        if (env.angle === "DEG" && Math.abs((a - 90) % 180) < 1e-12) throw "Math error";
+        if (env.angle === "GRAD" && Math.abs((a - 100) % 200) < 1e-12) throw "Math error";
         return Math.tan(r2d(a));
       case "asin": if (Math.abs(a) > 1) throw "Math error"; return d2r(Math.asin(a));
       case "acos": if (Math.abs(a) > 1) throw "Math error"; return d2r(Math.acos(a));
@@ -148,17 +153,24 @@ export function evaluate(input: string, env: Env): number {
   return v;
 }
 
-// Display format: up to 10 significant digits; scientific notation for very large or small values.
-export function fmt(v: number): string {
-  if (Math.abs(v) < 1e-12) return "0";
+// Display format. NORM/SCI/ENG and FLOAT or a fixed number of decimals, like the MODE screen.
+export function fmt(v: number, notation: Notation = "NORM", dec: Decimals = "FLOAT"): string {
+  const neg = (x: string) => x.replace(/-/g, "−");
+  if (Math.abs(v) < 1e-12) return dec === "FLOAT" ? "0" : neg((0).toFixed(dec));
+  const sci = (mantDigits: number | "FLOAT", eng: boolean): string => {
+    let e = Math.floor(Math.log10(Math.abs(v)));
+    if (eng) e = Math.floor(e / 3) * 3;
+    let m = v / Math.pow(10, e);
+    if (!eng && Math.abs(m) >= 10) { m /= 10; e += 1; }
+    const txt = mantDigits === "FLOAT" ? String(parseFloat(m.toPrecision(10))) : m.toFixed(mantDigits);
+    return neg(txt + "×10^" + e);
+  };
+  if (notation === "SCI") return sci(dec, false);
+  if (notation === "ENG") return sci(dec, true);
   const a = Math.abs(v);
-  let s: string;
-  if (a >= 1e10 || a < 1e-4) {
-    const e = v.toExponential(9);
-    const m = /^(-?[\d.]+?)0*e([+-]\d+)$/.exec(e);
-    s = m ? m[1].replace(/\.$/, "") + "×10^" + parseInt(m[2], 10) : e;
-  } else s = String(parseFloat(v.toPrecision(10)));
-  return s.replace(/-/g, "−");
+  if (a >= 1e10 || (dec === "FLOAT" && a < 1e-4)) return sci("FLOAT", false);
+  if (dec !== "FLOAT") return neg(v.toFixed(dec));
+  return neg(String(parseFloat(v.toPrecision(10))));
 }
 
 // Fraction view (like the n/d toggle). Returns null if no small fraction matches.

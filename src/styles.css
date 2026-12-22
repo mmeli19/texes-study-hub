@@ -90,3 +90,8 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
 .ck.op{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
 .ck.eq{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .ck.warn{color:var(--warn)}.ck.dis{opacity:.5;cursor:not-allowed}
+.mscreen{display:flex;flex-direction:column;gap:4px;font-size:.78rem;padding:2px 0}
+.mrow{display:flex;flex-wrap:wrap;gap:2px 4px}
+.mopt{padding:0 4px;border:1.5px solid transparent;border-radius:3px}
+.mopt.on{background:#1b241b;color:#cfd9c8}
+.mopt.cursor{border-color:#1b241b;text-decoration:underline}

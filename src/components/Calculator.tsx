@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { evaluate, fmt, fracParts } from "../lib/calc";
+import type { Angle, Decimals, Notation } from "../lib/calc";
 import { OFFICIAL_CALC_URL } from "../lib/formulas";
 
 // On-screen scientific calculator modeled on the TI-30XS MultiView, which is what NES says its calculator is similar to.
@@ -29,9 +30,30 @@ const ROWS: Key[][] = [
   [["on", "off", "ac", "fn"], ["0", "", "k:0", ""], [".", "", "k:.", ""], ["(−)", "ans", "k:−|Ans", "fn"], ["enter", "", "eval", "eq"]],
 ];
 
+const MODE_ROWS: string[][] = [
+  ["DEG", "RAD", "GRAD"],
+  ["NORM", "SCI", "ENG"],
+  ["FLOAT", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
+  ["CLASSIC", "MATHPRINT"],
+];
+interface Settings { angle: Angle; notation: Notation; dec: Decimals; mathprint: boolean }
+const DEFAULTS: Settings = { angle: "DEG", notation: "NORM", dec: "FLOAT", mathprint: true };
+function isSelected(set: Settings, r: number, opt: string): boolean {
+  if (r === 0) return set.angle === opt;
+  if (r === 1) return set.notation === opt;
+  if (r === 2) return opt === "FLOAT" ? set.dec === "FLOAT" : set.dec === Number(opt);
+  return set.mathprint === (opt === "MATHPRINT");
+}
+function choose(set: Settings, r: number, opt: string): Settings {
+  if (r === 0) return { ...set, angle: opt as Angle };
+  if (r === 1) return { ...set, notation: opt as Notation };
+  if (r === 2) return { ...set, dec: opt === "FLOAT" ? "FLOAT" : Number(opt) };
+  return { ...set, mathprint: opt === "MATHPRINT" };
+}
+
 interface Line { s: string; val?: number; asFrac?: boolean; err?: string }
-interface CS { s: string; cur: number; ans?: number; val?: number; asFrac: boolean; err?: string; justEval: boolean; second: boolean; deg: boolean; hist: Line[] }
-const START: CS = { s: "", cur: 0, asFrac: false, justEval: false, second: false, deg: true, hist: [] };
+interface CS { s: string; cur: number; ans?: number; val?: number; asFrac: boolean; err?: string; justEval: boolean; second: boolean; set: Settings; modeOpen: boolean; mr: number; mc: number; hist: Line[] }
+const START: CS = { s: "", cur: 0, asFrac: false, justEval: false, second: false, set: DEFAULTS, modeOpen: false, mr: 0, mc: 0, hist: [] };
 
 // Turn the boxed entry into a plain expression for the engine.
 function toExpr(s: string): string {
@@ -90,9 +112,27 @@ function del(cs: CS): CS {
 }
 
 function step(cs: CS, a: string): CS {
+  if (cs.modeOpen) {
+    // MODE screen: arrows move the cursor, enter picks the setting, clear (or 2nd then mode = quit) goes back.
+    const row = MODE_ROWS[cs.mr];
+    if (a === "second") return { ...cs, second: !cs.second };
+    if (a === "ac" || (a === "mode" && cs.second)) return { ...cs, modeOpen: false, second: false };
+    if (a === "left") return { ...cs, mc: Math.max(0, cs.mc - 1) };
+    if (a === "right") return { ...cs, mc: Math.min(row.length - 1, cs.mc + 1) };
+    if (a === "up" || a === "down") {
+      const r = Math.max(0, Math.min(MODE_ROWS.length - 1, cs.mr + (a === "down" ? 1 : -1)));
+      return { ...cs, mr: r, mc: Math.min(cs.mc, MODE_ROWS[r].length - 1) };
+    }
+    if (a === "eval") return { ...cs, set: choose(cs.set, cs.mr, row[cs.mc]) };
+    return cs;
+  }
   if (a === "second") return { ...cs, second: !cs.second };
-  if (a === "mode") return { ...cs, deg: !cs.deg, second: false };
-  if (a === "ac") return { ...START, deg: cs.deg };
+  if (a === "mode") {
+    const r = 0;
+    const c = Math.max(0, MODE_ROWS[0].indexOf(cs.set.angle));
+    return { ...cs, modeOpen: true, mr: r, mc: c, second: false };
+  }
+  if (a === "ac") return { ...START, set: cs.set };
   if (a === "del") return del(cs);
   if (a === "left") {
     if (cs.s[cs.cur - 1] === SQ && cs.s[cs.cur - 2] === PC) return { ...cs, cur: cs.cur - 2 };
@@ -125,7 +165,7 @@ function step(cs: CS, a: string): CS {
   if (a === "eval") {
     if (!cs.s) return cs;
     try {
-      const v = evaluate(toExpr(cs.s), { ans: cs.ans, deg: cs.deg });
+      const v = evaluate(toExpr(cs.s), { ans: cs.ans, angle: cs.set.angle });
       return { ...cs, ans: v, val: v, err: undefined, asFrac: cs.s.includes(FO) && !!fracParts(v), justEval: true, second: false };
     } catch (e) {
       return { ...cs, err: typeof e === "string" ? e : "Syntax error", val: undefined, justEval: true, second: false };
@@ -141,7 +181,7 @@ function step(cs: CS, a: string): CS {
 }
 
 // Draw the entry as written math: stacked fractions, raised exponents, root bar, and the cursor.
-function draw(s: string, cur: number): ReactNode {
+function draw(s: string, cur: number, classic = false): ReactNode {
   let i = 0, key = 0;
   const seq = (stop: string): ReactNode[] => {
     const out: ReactNode[] = [];
@@ -151,12 +191,15 @@ function draw(s: string, cur: number): ReactNode {
       const c = s[i];
       if (c === FO) {
         i++; const a = seq(SEP); i++; const b = seq(FC); i++;
+        if (classic) { out.push(<span key={key++}>{a}<span>⌟</span>{b}</span>); continue; }
         out.push(<span className="frac" key={key++}><span className="num">{a}</span><span className="den">{b}</span></span>);
       } else if (c === PO) {
         i++; const e = seq(PC); i++;
+        if (classic) { out.push(<span key={key++}>^{e}</span>); continue; }
         out.push(<sup key={key++}>{e}</sup>);
       } else if (c === SQ) {
         i++; const r = seq(SC); i++;
+        if (classic) { out.push(<span key={key++}>√({r})</span>); continue; }
         out.push(<span className="rad" key={key++}><span className="rs">√</span><span className="rc">{r}</span></span>);
       } else { out.push(<span key={key++}>{c}</span>); i++; }
     }
@@ -164,12 +207,19 @@ function draw(s: string, cur: number): ReactNode {
   return seq("\u0000");
 }
 
-function Result({ l }: { l: Line }) {
+function Result({ l, set }: { l: Line; set: Settings }) {
   if (l.err) return <span>{l.err}</span>;
   if (l.val === undefined) return null;
   const f = l.asFrac ? fracParts(l.val) : null;
-  if (f) return <span className="rf">{f.neg ? "−" : ""}<span className="frac"><span className="num">{f.n}</span><span className="den">{f.d}</span></span></span>;
-  return <span>{fmt(l.val)}</span>;
+  if (f) {
+    return set.mathprint
+      ? <span className="rf">{f.neg ? "−" : ""}<span className="frac"><span className="num">{f.n}</span><span className="den">{f.d}</span></span></span>
+      : <span>{f.neg ? "−" : ""}{f.n}⌟{f.d}</span>;
+  }
+  const t = fmt(l.val, set.notation, set.dec);
+  const m = /^(.*)×10\^(−?\d+)$/.exec(t);
+  if (m && set.mathprint) return <span>{m[1]}×10<sup>{m[2]}</sup></span>;
+  return <span>{t}</span>;
 }
 
 export default function Calculator() {
@@ -190,12 +240,26 @@ export default function Calculator() {
   return (
     <div className="calc" tabIndex={0} onKeyDown={onKey} aria-label="Scientific calculator">
       <div className="cdisp">
-        <div className="cmode"><span>{cs.deg ? "DEG" : "RAD"}</span><span>{cs.second ? "2ND" : ""}</span></div>
-        {cs.hist.slice(-1).map((h, i) => (
-          <div className="hl" key={i}><span className="ent">{draw(h.s, -1)}</span><span className="rs2"><Result l={h} /></span></div>
-        ))}
-        <div className="hl"><span className="ent">{draw(cs.s, cs.cur)}</span></div>
-        <div className="hl r" aria-live="polite">{cs.justEval ? <Result l={cur} /> : null}</div>
+        <div className="cmode"><span>{cs.set.angle}</span>{cs.set.dec !== "FLOAT" && <span>FIX</span>}{cs.set.notation !== "NORM" && <span>{cs.set.notation}</span>}<span>{cs.second ? "2ND" : ""}</span></div>
+        {cs.modeOpen ? (
+          <div className="mscreen" role="listbox" aria-label="Mode settings">
+            {MODE_ROWS.map((row, r) => (
+              <div className="mrow" key={r}>
+                {row.map((opt, c) => (
+                  <span key={opt} role="option" aria-selected={isSelected(cs.set, r, opt)} className={"mopt" + (isSelected(cs.set, r, opt) ? " on" : "") + (cs.mr === r && cs.mc === c ? " cursor" : "")}>{opt}</span>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <>
+            {cs.hist.slice(-1).map((h, i) => (
+              <div className="hl" key={i}><span className="ent">{draw(h.s, -1, !cs.set.mathprint)}</span><span className="rs2"><Result l={h} set={cs.set} /></span></div>
+            ))}
+            <div className="hl"><span className="ent">{draw(cs.s, cs.cur, !cs.set.mathprint)}</span></div>
+            <div className="hl r" aria-live="polite">{cs.justEval ? <Result l={cur} set={cs.set} /> : null}</div>
+          </>
+        )}
       </div>
       {prb && (
         <div className="row">
@@ -219,12 +283,12 @@ export default function Calculator() {
       </div>
       <p className="muted small">
         How to use it: <b>n/d</b> opens a fraction. Type the top, press <b>▼</b> for the bottom, then <b>▶</b> to leave the fraction.
-        <b> ^</b> opens an exponent box and <b>x²</b>, <b>x⁻¹</b> fill it for you; use <b>▶</b> to leave a box. <b>2nd</b> then <b>x²</b> is the square root, and <b>2nd</b> then <b>^</b> is any root (index first).
-        <b> ◂▸</b> switches an answer between fraction and decimal. Typing is allowed too: digits, + − * / ( ), Enter, Backspace and the arrow keys.
+        <b> ^</b> opens an exponent box and <b>x²</b>, <b>x⁻¹</b> fill it for you; use <b>▶</b> to leave a box. <b>2nd</b> then <b>x²</b> is the square root, and <b>2nd</b> then <b>^</b> is any root (index first).{" "}
+        <b>mode</b> opens the settings screen: move with the arrows, press <b>enter</b> to pick one, and <b>clear</b> to go back. <b>◂▸</b> switches an answer between fraction and decimal. Typing is allowed too: digits, + − * / ( ), Enter, Backspace and the arrow keys.
       </p>
       <p className="muted small">
         This is modeled on the TI-30XS MultiView, which NES says its on-screen scientific calculator is similar to, but it is my copy, so some behavior differs.
-        Not simulated: data, table, the x/variable key, sto▸/recall, mixed-number entry, and the mode menu beyond DEG/RAD.
+        Not simulated: data, table, the x/variable key, sto▸/recall, mixed-number entry, and the rest of the mode and settings menus. In CLASSIC mode I show a fraction as 3⌟4, which I have not compared with the real screen.
         Practice on the real one before test day:{" "}
         <a href={OFFICIAL_CALC_URL} target="_blank" rel="noopener noreferrer">NES calculator tutorial (PDF)</a>.
       </p>
