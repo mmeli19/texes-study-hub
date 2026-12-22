@@ -595,19 +595,8 @@ export default function Calculator() {
         ) : null))}
       </div>
       <p className="muted small">
-        <b>n/d</b> opens a fraction: type the top, press <b>▼</b> for the bottom, then <b>▶</b> to leave it. <b>2nd</b> then <b>n/d</b> (Un/d) is a mixed number: type the whole part first, press <b>2nd n/d</b>, then the top, <b>▼</b>, the bottom.
-        <b> ◂▸</b> switches an answer between fraction and decimal; <b>2nd ◂▸</b> switches a fraction answer between improper and mixed.
-        <b> ^</b> opens an exponent box, and <b>2nd ^</b> is any root (index first). <b>x²</b> and <b>x⁻¹</b> fill the box for you. Use <b>▶</b> to leave a box.
-        <b> x y z t a b c</b>: press the key again to change the letter. To store: type a value, press <b>sto▸</b>, pick the letter, press <b>enter</b>. <b>2nd sto▸</b> (recall) pastes a stored value; <b>2nd clear</b> clears all letters.
-        <b> mode</b> opens the settings screen. <b>prb</b> is nPr, nCr, ! and rand; <b>2nd prb</b> is the angle menu (°, ′, ″, ▸DMS). <b>table</b> asks for f(x), then Start and Step. <b>data</b> is the list editor and <b>2nd data</b> is stat. In every menu the arrows move, a number key picks, and <b>clear</b> backs out.
-        You can also type with the keyboard: digits, + − * / ( ), Enter, Backspace and the arrows.
-      </p>
-      <p className="muted small">
-        This is modeled on the TI-30XS MultiView, which NES says its on-screen scientific calculator is similar to, but it is my copy, so some behavior differs.
-        Not built: <b>2nd delete</b> (insert mode: typing here always inserts), the R▸P and P▸R conversions, the rand-int function, and the min/quartile values in stat.
-        I could not confirm which key the real calculator uses for improper/mixed conversion, so I put it on 2nd ◂▸.
-        Practice on the real one before test day:{" "}
-        <a href={OFFICIAL_CALC_URL} target="_blank" rel="noopener noreferrer">NES calculator tutorial (PDF)</a>.
+        Practice copy of the TI-30XS style calculator.{" "}
+        <a href={OFFICIAL_CALC_URL} target="_blank" rel="noopener noreferrer">NES calculator tutorial (PDF)</a>
       </p>
     </div>
   );
