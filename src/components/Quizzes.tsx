@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useStore } from "../lib/store";
 import { PASS_QUIZ, QUIZ_LEN, buildQuiz, counts, emptySrs, emptyWeak, pct, recordWeak } from "../lib/logic";
+import CalcBadge from "./CalcBadge";
 import type { ExamQ, QuizData, SeenData, SrsData, Subject, WeakData } from "../lib/types";
 
 interface Run { dom: number; qs: ExamQ[]; ans: number[]; cur: number; picked: boolean }
@@ -43,6 +44,7 @@ export default function Quizzes({ sub }: { sub: Subject }) {
           })}</div>
           {run.picked && <>
             <p><b className={run.ans[run.cur] === q.a ? "okc" : "noc"}>{run.ans[run.cur] === q.a ? "Correct." : "Not quite."}</b> {q.e}</p>
+            <CalcBadge sub={sub} id={q.id} />
             <div className="row"><button className="btn pri" onClick={() => (last ? finish(run) : setRun({ ...run, cur: run.cur + 1, picked: false }))}>{last ? "See my score" : "Next"}</button></div>
           </>}
         </div>
@@ -65,6 +67,7 @@ export default function Quizzes({ sub }: { sub: Subject }) {
             <p className="muted small">Competency {q.c} {sub.cn[q.c] ? `(${sub.cn[q.c]})` : ""}</p>
             <p className="qtext sm">{q.q}</p>
             <p>You chose: {q.o[done.ans[i]]}</p><p>Correct: <b>{"ABCD"[q.a]}.</b> {q.o[q.a]}</p><p className="muted">{q.e}</p>
+            <CalcBadge sub={sub} id={q.id} />
           </div>
         ))}
       </section>

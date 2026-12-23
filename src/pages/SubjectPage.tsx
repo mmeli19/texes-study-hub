@@ -6,8 +6,9 @@ import Quizzes from "../components/Quizzes";
 import Exams from "../components/Exams";
 import Weak from "../components/Weak";
 import Plan from "../components/Plan";
+import CalcTab from "../components/CalcTab";
 
-const TABS = [["cards", "Flashcards"], ["quiz", "Section quizzes"], ["exams", "Practice exams"], ["weak", "Weak spots"], ["plan", "Study plan"]] as const;
+const TABS = [["cards", "Flashcards"], ["quiz", "Section quizzes"], ["exams", "Practice exams"], ["calc", "Calculator"], ["weak", "Weak spots"], ["plan", "Study plan"]] as const;
 
 export default function SubjectPage() {
   const { subject, tab } = useParams();
@@ -18,11 +19,12 @@ export default function SubjectPage() {
     <>
       <h1>{sub.name}</h1>
       <nav className="tabs" aria-label="Section">
-        {TABS.map(([t, label]) => <NavLink key={t} to={`/${sub.id}/${t}`} className="tab">{label}</NavLink>)}
+        {TABS.filter(([t]) => t !== "calc" || sub.calc).map(([t, label]) => <NavLink key={t} to={`/${sub.id}/${t}`} className="tab">{label}</NavLink>)}
       </nav>
       {tab === "cards" && <Flashcards sub={sub} />}
       {tab === "quiz" && <Quizzes sub={sub} />}
       {tab === "exams" && <Exams sub={sub} />}
+      {tab === "calc" && sub.calc && <CalcTab sub={sub} />}
       {tab === "weak" && <Weak sub={sub} />}
       {tab === "plan" && <Plan sub={sub} />}
     </>

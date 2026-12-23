@@ -1,6 +1,7 @@
 import type { Card, Dom, Q, Subject, SubjectId } from "./types";
 import mathCards from "../data/math/cards.json";
 import mathPool from "../data/math/pool.json";
+import mathCalc from "../data/math/calc.json";
 import pprCards from "../data/ppr/cards.json";
 import pprPool from "../data/ppr/pool.json";
 import mathPlan from "../content/math-plan.html?raw";
@@ -11,7 +12,7 @@ export const SUBJECTS: Record<SubjectId, Subject> = {
     id: "math", name: "Mathematics 4-8 (115)", short: "Math 4-8 (115)",
     doms: mathCards.doms as Dom[], cards: mathCards.cards as Card[], pool: mathPool as Q[],
     quota: { 100: [16, 21, 21, 16, 10, 16], 50: [8, 11, 10, 8, 5, 8], 25: [4, 5, 5, 4, 2, 5] },
-    groupCap: 2, planHtml: mathPlan,
+    groupCap: 2, planHtml: mathPlan, calc: mathCalc as unknown as Record<string, [number, string]>,
     cn: {
       "001": "number systems", "002": "operations and algorithms", "003": "number theory and modeling",
       "004": "patterns and relationships", "005": "linear functions", "006": "nonlinear functions",
