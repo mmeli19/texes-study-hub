@@ -203,11 +203,6 @@
 ],
 [
 0,
-"Number bases",
-"We count in base 10, where the place values are powers of 10. Other bases use other powers.\nExample: in base 2, 101₂ = 1×4 + 0×2 + 1×1 = 5."
-],
-[
-0,
 "Standard vs alternative algorithms",
 "Standard algorithm: the usual column method. Alternatives (partial products, area model, lattice) show the place-value thinking behind it.\nBoth give the same answer. Alternatives help students see WHY it works."
 ],
@@ -683,11 +678,6 @@
 ],
 [
 3,
-"Expected value",
-"The long-run average. Multiply each value by its probability, then add.\nExample: win $10 with probability 1/5, otherwise $0 → expected value = 10 × 1/5 = $2.\nIn a fair game the expected net gain is 0."
-],
-[
-3,
 "Normal distribution",
 "A bell-shaped curve, symmetric, centered at the mean.\nEmpirical rule: about 68% of the data is within 1 standard deviation of the mean, about 95% within 2, and about 99.7% within 3."
 ],
@@ -715,11 +705,6 @@
 3,
 "Confidence interval and margin of error",
 "Confidence interval: a range of believable values for the true population number, built from a sample.\nMargin of error: how far the sample result might be off.\nExample: 52% ± 3% means the true value is probably between 49% and 55%."
-],
-[
-3,
-"Hypothesis test vocabulary",
-"Null hypothesis H₀: 'nothing is going on' (no effect, no difference).\nAlternative H₁: what the test looks for.\nSmall p-value: the data would be very unlikely if H₀ were true, so doubt H₀.\nType I error: rejecting a true H₀ (false alarm). Type II error: failing to reject a false H₀ (a miss)."
 ],
 [
 3,
@@ -928,11 +913,6 @@
 ],
 [
 0,
-"Modular arithmetic",
-"a ≡ b (mod n) means a and b leave the same remainder when divided by n (n divides a − b).\nThink of a clock: 17 o'clock is 5 o'clock, so 17 ≡ 5 (mod 12)."
-],
-[
-0,
 "Models for fraction and integer operations",
 "Fractions: area models, fraction strips, number lines.\nIntegers: two-color counters and number lines. One positive and one negative counter make a zero pair.\nZero pairs explain why −3 + 3 = 0 and why subtracting a negative adds."
 ],
@@ -1063,11 +1043,6 @@
 ],
 [
 2,
-"Law of sines and law of cosines",
-"Law of sines: a/sin A = b/sin B = c/sin C. Use it when you know an angle and the side across from it.\nLaw of cosines: c² = a² + b² − 2ab·cos C. Use it for SAS or SSS.\nWhen C = 90°, the law of cosines becomes the Pythagorean theorem."
-],
-[
-2,
 "Regular polygon angles",
 "Exterior angle = 360° ÷ n.\nInterior angle = 180° − exterior angle = 180(n − 2) ÷ n.\nExamples: triangle 60°, square 90°, hexagon 120°, octagon 135°, decagon 144°, 15-gon 156°."
 ],
@@ -1078,23 +1053,8 @@
 ],
 [
 2,
-"Euler's formula and Platonic solids",
-"For a convex polyhedron: V − E + F = 2. Example: cube → 8 − 12 + 6 = 2.\nThere are exactly five Platonic solids (regular polyhedra): tetrahedron (4 faces), cube (6), octahedron (8), dodecahedron (12), icosahedron (20)."
-],
-[
-2,
 "Cross sections and nets",
 "Cross section: the shape you see when a flat plane slices through a solid. Example: slice a cylinder straight down → rectangle; slice across → circle.\nNet: a flat pattern that folds up into a solid. It shows every face once, so you can use it to find surface area."
-],
-[
-2,
-"Triangle centers",
-"Centroid: where the medians meet. It splits each median 2:1 and is the balance point.\nCircumcenter: where the perpendicular bisectors meet. It is equally far from the 3 corners.\nIncenter: where the angle bisectors meet. It is equally far from the 3 sides.\nOrthocenter: where the altitudes meet."
-],
-[
-2,
-"Heron's formula and regular polygon area",
-"Heron's formula: let s = (a + b + c) ÷ 2. Area = √[s(s − a)(s − b)(s − c)].\nExample: 3-4-5 → s = 6, area = √(6 · 3 · 2 · 1) = 6.\nRegular polygon: area = ½ × apothem × perimeter."
 ],
 [
 2,
@@ -1105,11 +1065,6 @@
 2,
 "Compass and straightedge constructions",
 "Perpendicular bisector: draw arcs of the same radius from both endpoints, then connect the two crossing points.\nAngle bisector: draw an arc across both rays, then equal arcs from those two points.\nThese show WHY the geometry facts are true, not just how to draw them."
-],
-[
-2,
-"Non-Euclidean geometry",
-"Euclid's parallel postulate: through a point not on a line, there is exactly ONE parallel line.\nSpherical geometry: no parallel lines, and triangle angles add to MORE than 180°.\nHyperbolic geometry: infinitely many parallel lines, and triangle angles add to LESS than 180°."
 ],
 [
 2,
@@ -1198,11 +1153,6 @@
 ],
 [
 3,
-"Type I and Type II errors",
-"Type I: rejecting a true null hypothesis (false positive). Its probability is α.\nType II: failing to reject a false null hypothesis (false negative). Its probability is β.\nA small p-value is evidence against the null."
-],
-[
-3,
 "Two-way tables",
 "Rows and columns show counts for two categories at once.\nYou can read joint, marginal and conditional relative frequencies from it.\nP(A given B) = (count in both) ÷ (count in B)."
 ],
@@ -1230,11 +1180,6 @@
 4,
 "Compound interest",
 "Interest that earns interest. A = P(1 + r/n)^(nt), with n compounding periods a year.\nExample: $25,000 at 3.5% compounded twice a year for 3 years → rate per period 1.75%, 6 periods → about $27,742.56.\nContinuous compounding: A = Pe^(rt)."
-],
-[
-4,
-"Rule of 72",
-"Years to double ≈ 72 ÷ (yearly interest rate as a percent).\nExample: at 6% → 72 ÷ 6 = about 12 years.\nIt is an estimate, not exact."
 ],
 [
 4,
@@ -1362,7 +1307,7 @@
 "Formal and informal assessment, looking at student work and errors, and using the results to guide teaching."
 ]
 ],
-"retired": [
+"removed": [
 35,
 131,
 138,

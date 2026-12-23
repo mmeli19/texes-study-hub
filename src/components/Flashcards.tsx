@@ -12,7 +12,7 @@ export default function Flashcards({ sub }: { sub: Subject }) {
   const [queue, setQueue] = useState<number[]>([]);
   const [flipped, setFlipped] = useState(false);
   const [idx, setIdx] = useState(0);
-  const [perm, setPerm] = useState<number[]>(() => sub.cards.map((_, i) => i).filter((i) => !sub.retired.has(i)));
+  const [perm, setPerm] = useState<number[]>(() => sub.cards.map((_, i) => i));
 
   const rebuild = useCallback((d: number) => {
     const r = buildQueue(sub, srs, d);
@@ -99,7 +99,7 @@ export default function Flashcards({ sub }: { sub: Subject }) {
         {mode === "browse" && <>
           <button className="btn sm" onClick={() => move(-1)}>Previous</button>
           <button className="btn sm" onClick={() => move(1)}>Next</button>
-          <button className="btn sm" onClick={() => { setPerm(shuffle(sub.cards.map((_, i) => i).filter((i) => !sub.retired.has(i)))); setIdx(0); }}>Reshuffle</button>
+          <button className="btn sm" onClick={() => { setPerm(shuffle(sub.cards.map((_, i) => i))); setIdx(0); }}>Reshuffle</button>
         </>}
       </div>
       <p className="muted small">Missed cards come back in a few cards and again tomorrow. Hard comes back sooner. Good and Easy push the next review to 1, 3, 7, 14 and 30 days. Keys: space to flip, 1-4 to rate.</p>

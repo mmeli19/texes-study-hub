@@ -987,19 +987,9 @@
 3,
 "Chain of command",
 "Take concerns to the right person, in order: usually the person directly involved, then the team leader or department chair, then the principal, then district administration.\nDon't skip levels unless there is a safety or legal reason."
-],
-[
-3,
-"Teacher certification in Texas",
-"Teachers need a valid certificate issued by SBEC, with exams for content and pedagogy. Educators must follow the Code of Ethics and report required information. Keep your certificate current."
-],
-[
-3,
-"PPR exam timing note",
-"TEA's timeline says the PPR EC–12 (160) exam sunsets on August 31, 2027 and the Texas Test of Educator Proficiency (T-TEP) launches September 1, 2027, pending SBEC action. Confirm the current rule with your certification program."
 ]
 ],
-"retired": [
+"removed": [
 194,
 195
 ]

@@ -11,7 +11,7 @@ export default function Roadmap() {
   const data = (s: SubjectId) => ({ srs: get<SrsData>(s, "srs", emptySrs()), quiz: get<QuizData>(s, "quizzes", {}), tests: get<TestsData>(s, "tests", emptyTests()) });
   const D = { math: data("math"), ppr: data("ppr") };
 
-  const started = (s: SubjectId, d: number) => pct(counts(SUBJECTS[s], D[s].srs, d).studied, SUBJECTS[s].cards.filter((c, i) => c[0] === d && !SUBJECTS[s].retired.has(i)).length);
+  const started = (s: SubjectId, d: number) => pct(counts(SUBJECTS[s], D[s].srs, d).studied, SUBJECTS[s].cards.filter((c, i) => c[0] === d).length);
   const quizPct = (s: SubjectId, d: number) => { const h = D[s].quiz[d]; if (!h?.length) return null; const r = h[h.length - 1]; return pct(r.score, r.total); };
   const sectionsDone = (s: SubjectId) => SUBJECTS[s].doms.every((_, d) => (quizPct(s, d) ?? 0) >= PASS_QUIZ);
   const runs = (s: SubjectId) => Object.values(D[s].tests.hist).flat();

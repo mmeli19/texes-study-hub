@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "./auth";
 import { supabase } from "./supabase";
-import type { SubjectId } from "./types";
+import type { SrsData, SubjectId } from "./types";
+import { migrateSrs } from "./logic";
+import { SUBJECTS } from "./subjects";
 
 export type Key = "srs" | "tests" | "seen" | "weak" | "quizzes";
 interface Entry { data: unknown; ts: number }
@@ -79,7 +81,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [flush]);
 
   const get = useCallback(<T,>(s: SubjectId, k: Key, fallback: T): T => {
-    const e = mem[id(s, k)]; return e ? (e.data as T) : fallback;
+    const e = mem[id(s, k)]; if (!e) return fallback;
+    if (k === "srs") return migrateSrs(e.data as SrsData, SUBJECTS[s].removed) as unknown as T;
+    return e.data as T;
   }, [mem]);
 
   const set = useCallback(<T,>(s: SubjectId, k: Key, v: T) => {

@@ -5,7 +5,20 @@ export const NEWMAX = 15;
 export const pct = (a: number, b: number) => (b ? Math.round((100 * a) / b) : 0);
 export function today(): number { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); }
 export function shuffle<T>(a: T[]): T[] { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
-export const emptySrs = (): SrsData => ({ cards: {}, log: {}, newDay: 0, newCount: 0 });
+export const SRS_VERSION = 2;
+export const emptySrs = (): SrsData => ({ v: SRS_VERSION, cards: {}, log: {}, newDay: 0, newCount: 0 });
+// Cards were deleted from the decks (old positions in `removed`). Progress saved before that is keyed by the old
+// position, so shift each key down by the number of deleted cards before it, and drop progress for deleted cards.
+export function migrateSrs(srs: SrsData, removed: number[]): SrsData {
+  if ((srs.v ?? 1) >= SRS_VERSION) return srs;
+  const gone = new Set(removed), cards: SrsData["cards"] = {};
+  for (const [k, st] of Object.entries(srs.cards ?? {})) {
+    const old = Number(k);
+    if (!Number.isInteger(old) || gone.has(old)) continue;
+    cards[String(old - removed.filter((r) => r < old).length)] = st;
+  }
+  return { ...srs, v: SRS_VERSION, cards };
+}
 export const emptyTests = (): TestsData => ({ hist: {}, active: null });
 export const emptyWeak = (): WeakData => ({ q: {}, c: {} });
 
@@ -14,7 +27,7 @@ export interface Counts { total: number; fresh: number; due: number; learn: numb
 export function counts(sub: Subject, srs: SrsData, dom: number): Counts {
   const t = today(), r: Counts = { total: 0, fresh: 0, due: 0, learn: 0, young: 0, mature: 0, tomorrow: 0, studied: 0 };
   sub.cards.forEach((c, i) => {
-    if (sub.retired.has(i) || (dom >= 0 && c[0] !== dom)) return;
+    if (dom >= 0 && c[0] !== dom) return;
     r.total++;
     const s = srs.cards[i];
     if (!s) { r.fresh++; return; }
@@ -29,7 +42,7 @@ export function buildQueue(sub: Subject, srs: SrsData, dom: number): { queue: nu
   const d: SrsData = srs.newDay !== t ? { ...srs, newDay: t, newCount: 0 } : srs;
   const due: number[] = [], fresh: number[] = [];
   sub.cards.forEach((c, i) => {
-    if (sub.retired.has(i) || (dom >= 0 && c[0] !== dom)) return;
+    if (dom >= 0 && c[0] !== dom) return;
     const s = d.cards[i];
     if (!s) fresh.push(i); else if (s.d <= t) due.push(i);
   });
