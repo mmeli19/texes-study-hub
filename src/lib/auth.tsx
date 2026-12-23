@@ -11,6 +11,7 @@ interface AuthCtx {
   signOut(): Promise<void>;
   deleteAccount(): Promise<string | null>;
 }
+const IDLE_MS = 30 * 60 * 1000; // sign out after 30 minutes without activity
 const Ctx = createContext<AuthCtx>(null as unknown as AuthCtx);
 export const useAuth = () => useContext(Ctx);
 
@@ -23,6 +24,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
+  // Auto sign-out after inactivity. Last activity is shared across tabs through localStorage.
+  const uid = session?.user.id ?? null;
+  useEffect(() => {
+    if (!supabase || !uid) return;
+    const KEY = "texes-hub:last-active";
+    const read = () => { try { return Number(localStorage.getItem(KEY)) || 0; } catch { return 0; } };
+    const mark = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch { /* ignore */ } };
+    const check = () => {
+      const last = read();
+      if (last && Date.now() - last > IDLE_MS) {
+        try { sessionStorage.setItem("texes-hub:idle", `You were signed out after ${IDLE_MS / 60000} minutes of inactivity. Please log in again.`); } catch { /* ignore */ }
+        try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+        void supabase!.auth.signOut();
+      }
+    };
+    if (!read()) mark();
+    check();
+    let t = 0;
+    const onActive = () => { const n = Date.now(); if (n - t > 5000) { t = n; mark(); } };
+    const evs = ["mousemove", "mousedown", "keydown", "touchstart", "scroll", "click"] as const;
+    evs.forEach((e) => window.addEventListener(e, onActive, { passive: true }));
+    const onVis = () => { if (document.visibilityState === "visible") check(); };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("focus", check);
+    const iv = window.setInterval(check, 30000);
+    return () => {
+      evs.forEach((e) => window.removeEventListener(e, onActive));
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("focus", check);
+      window.clearInterval(iv);
+    };
+  }, [uid]);
   const msg = (e: { message: string } | null) => (e ? e.message : null);
   const value: AuthCtx = {
     session, ready, userId: session?.user.id ?? null,
@@ -34,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     async google() { return msg((await supabase!.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } })).error); },
     async reset(email) { return msg((await supabase!.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })).error) ?? "Reset link sent. Check your email."; },
-    async signOut() { await supabase?.auth.signOut(); },
+    async signOut() { try { localStorage.removeItem("texes-hub:last-active"); } catch { /* ignore */ } await supabase?.auth.signOut(); },
     async deleteAccount() {
       if (!supabase || !session) return "You are not signed in.";
       const uid = session.user.id;

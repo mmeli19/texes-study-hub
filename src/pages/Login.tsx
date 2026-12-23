@@ -6,7 +6,7 @@ export default function Login() {
   const [mode, setMode] = useState<"in" | "up" | "reset">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(() => { try { const m = sessionStorage.getItem("texes-hub:idle"); if (m) { sessionStorage.removeItem("texes-hub:idle"); return m; } } catch { /* ignore */ } return null; });
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
