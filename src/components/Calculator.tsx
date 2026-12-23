@@ -457,13 +457,14 @@ function qNode(c: Q, mathprint: boolean): ReactNode {
   return c[1] === 1 ? <>{n}</> : mathprint ? <span className="frac"><span className="num">{n}</span><span className="den">{c[1]}</span></span> : <>{n}⌟{c[1]}</>;
 }
 function ExactView({ ex, mathprint }: { ex: Ex; mathprint: boolean }) {
+  // Order matches the NES practice calculator example (−3√10 + 15): radical terms first, whole/fraction part last.
   const parts: { neg: boolean; node: ReactNode }[] = [];
-  if (ex.rat[0] !== 0) parts.push({ neg: ex.rat[0] < 0, node: qNode(ex.rat, mathprint) });
   ex.rad.forEach(([n, c]) => {
     const coef = Math.abs(c[0]) === 1 && c[1] === 1 ? null : qNode(c, mathprint);
     const root = mathprint ? <span className="rad"><span className="rs">√</span><span className="rc">{n}</span></span> : <>√({n})</>;
     parts.push({ neg: c[0] < 0, node: <>{coef}{root}</> });
   });
+  if (ex.rat[0] !== 0) parts.push({ neg: ex.rat[0] < 0, node: qNode(ex.rat, mathprint) });
   return (
     <span className="rf">
       {parts.map((p, i) => <span key={i}>{i === 0 ? (p.neg ? "−" : "") : p.neg ? "−" : "+"}{p.node}</span>)}
