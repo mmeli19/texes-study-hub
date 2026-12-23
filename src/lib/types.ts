@@ -3,7 +3,7 @@ export type Card = [number, string, string];
 export interface Q { d: number; c: string; q: string; o: string[]; a: number; e: string; id: string; g: string }
 export interface Dom { name: string; w: string }
 export interface Subject {
-  id: SubjectId; name: string; short: string; doms: Dom[]; cards: Card[]; pool: Q[];
+  id: SubjectId; name: string; short: string; doms: Dom[]; cards: Card[]; retired: Set<number>; pool: Q[];
   quota: Record<number, number[]>; calc?: Record<string, [number, string]>; cn: Record<string, string>; planHtml: string; groupCap: number;
 }
 export interface CardState { b: number; d: number; n: number; l: number }

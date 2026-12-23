@@ -14,7 +14,7 @@ export interface Counts { total: number; fresh: number; due: number; learn: numb
 export function counts(sub: Subject, srs: SrsData, dom: number): Counts {
   const t = today(), r: Counts = { total: 0, fresh: 0, due: 0, learn: 0, young: 0, mature: 0, tomorrow: 0, studied: 0 };
   sub.cards.forEach((c, i) => {
-    if (dom >= 0 && c[0] !== dom) return;
+    if (sub.retired.has(i) || (dom >= 0 && c[0] !== dom)) return;
     r.total++;
     const s = srs.cards[i];
     if (!s) { r.fresh++; return; }
@@ -29,7 +29,7 @@ export function buildQueue(sub: Subject, srs: SrsData, dom: number): { queue: nu
   const d: SrsData = srs.newDay !== t ? { ...srs, newDay: t, newCount: 0 } : srs;
   const due: number[] = [], fresh: number[] = [];
   sub.cards.forEach((c, i) => {
-    if (dom >= 0 && c[0] !== dom) return;
+    if (sub.retired.has(i) || (dom >= 0 && c[0] !== dom)) return;
     const s = d.cards[i];
     if (!s) fresh.push(i); else if (s.d <= t) due.push(i);
   });
