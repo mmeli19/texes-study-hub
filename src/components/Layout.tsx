@@ -12,7 +12,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="top">
-        <b className="brand">TExES study hub</b>
+        <b className="brand"><img src="/favicon.svg" alt="" width="22" height="22" style={{ verticalAlign: "-5px", marginRight: 8 }} />TExES study hub</b>
         <nav className="subnav" aria-label="Subject">
           <NavLink to="/" end className="st">Progress</NavLink>
           <NavLink to="/roadmap" className="st">Roadmap</NavLink>
