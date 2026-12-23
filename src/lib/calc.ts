@@ -61,7 +61,7 @@ function tokenize(input: string): Tok[] {
       if (w[0] === "e") { t.push({ k: "c", v: Math.E }); i++; continue; }
       throw "Syntax error";
     }
-    if ("+−×÷^!(),°′″ʳᵍ".indexOf(c) >= 0) { t.push({ k: "o", v: c }); i++; continue; }
+    if ("+−×÷^!(),°′″ʳᵍ%".indexOf(c) >= 0) { t.push({ k: "o", v: c }); i++; continue; }
     throw "Syntax error";
   }
   return t;
@@ -135,6 +135,7 @@ export function evaluate(input: string, env: Env): number {
     let v = primary();
     for (;;) {
       if (isOp("!")) { p++; v = fact(v); }
+      else if (isOp("%")) { p++; v = v / 100; }
       else if (isOp("°")) { p++; v = degToCur(v); v += dmsTail(); }
       else if (isOp("′")) { p++; v = degToCur(v / 60); v += dmsTail(); }
       else if (isOp("″")) { p++; v = degToCur(v / 3600); }

@@ -23,13 +23,13 @@ type Key = [label: string, second: string, action: string, cls: string] | null;
 const ROWS: Key[][] = [
   [["2nd", "", "second", "fn"], ["mode", "quit", "mode", "fn"], ["delete", "insert", "del", "warn"], null, null],
   [["log", "10ˣ", "k:log(|@tenx", "fn"], ["prb", "angle", "prb", "fn"], ["data", "stat", "data", "fn"], null, null],
-  [["ln", "eˣ", "k:ln(|@ex", "fn"], ["n/d", "Un/d", "k:@frac|@mixed", "fn"], ["×10ⁿ", "", "k:@sci", "fn"], ["table", "", "table", "fn"], ["clear", "clear var", "ac", "warn"]],
+  [["ln", "eˣ", "k:ln(|@ex", "fn"], ["n/d", "Un/d", "k:@frac|@mixed", "fn"], ["×10ⁿ", "n/d◂▸Un/d", "sci", "fn"], ["table", "f◂▸d", "table", "fn"], ["clear", "clear var", "ac", "warn"]],
   [["π", "", "k:π", "fn"], ["sin", "sin⁻¹", "k:sin(|asin(", "fn"], ["cos", "cos⁻¹", "k:cos(|acos(", "fn"], ["tan", "tan⁻¹", "k:tan(|atan(", "fn"], ["÷", "", "k:÷", "op"]],
-  [["^", "ˣ√", "k:@pow|@root", "fn"], ["x⁻¹", "", "k:@inv", "fn"], ["(", "", "k:(", "fn"], [")", "", "k:)", "fn"], ["×", "", "k:×", "op"]],
+  [["^", "ˣ√", "k:@pow|@root", "fn"], ["x⁻¹", "", "k:@inv", "fn"], ["(", "%", "k:(|%", "fn"], [")", "", "k:)", "fn"], ["×", "", "k:×", "op"]],
   [["x²", "√", "k:@sq|@sqrt", "fn"], ["7", "", "k:7", ""], ["8", "", "k:8", ""], ["9", "", "k:9", ""], ["−", "", "k:−", "op"]],
   [["x y z t a b c", "", "var", "fn var"], ["4", "", "k:4", ""], ["5", "", "k:5", ""], ["6", "", "k:6", ""], ["+", "", "k:+", "op"]],
-  [["sto▸", "recall", "sto", "fn"], ["1", "", "k:1", ""], ["2", "", "k:2", ""], ["3", "", "k:3", ""], ["◂▸", "n/d⇄Un/d", "fd", "fn"]],
-  [["on", "off", "on", "fn"], ["0", "", "k:0", ""], [".", "", "k:.", ""], ["(−)", "ans", "k:−|Ans", "fn"], ["enter", "", "eval", "eq"]],
+  [["sto▸", "recall", "sto", "fn"], ["1", "", "k:1", ""], ["2", "", "k:2", ""], ["3", "", "k:3", ""], ["◂▸", "", "fd", "fn"]],
+  [["on", "off", "on", "fn"], ["0", "reset", "zero", ""], [".", "", "k:.", ""], ["(−)", "ans", "k:−|Ans", "fn"], ["enter", "", "eval", "eq"]],
 ];
 
 const MODE_ROWS: string[][] = [
@@ -55,7 +55,7 @@ function choose(set: Settings, r: number, opt: string): Settings {
 
 interface Line { s: string; val?: number; ex?: Ex; asFrac?: boolean; mixed?: boolean; dms?: boolean; err?: string }
 type UI =
-  | { k: "menu"; id: "prb" | "angle" | "recall" | "clearvar" | "stat"; tab: number; sel: number }
+  | { k: "menu"; id: "prb" | "angle" | "recall" | "clearvar" | "stat" | "reset"; tab: number; sel: number }
   | { k: "data"; r: number; c: number; buf: string }
   | { k: "cfg"; two: boolean; sel: number; xl: number; yl: number; fl: number }
   | { k: "res"; lines: string[]; top: number }
@@ -115,7 +115,7 @@ function enclosing(s: string, cur: number) {
 function insert(cs: CS, text: string, off = text.length): CS {
   let base = cs;
   if (cs.justEval) {
-    const opStart = /^( nCr | nPr |[+×÷^!−▸°′″ʳᵍ])/.test(text);
+    const opStart = /^( nCr | nPr |[+×÷^!−▸°′″ʳᵍ%])/.test(text);
     const hist = cs.s ? [...cs.hist, { s: cs.s, val: cs.val, ex: cs.ex, asFrac: cs.asFrac, mixed: cs.mixed, dms: cs.dms, err: cs.err }] : cs.hist;
     const s = opStart && cs.ans !== undefined ? "Ans" : "";
     base = { ...cs, hist, s, cur: s.length, err: undefined, val: undefined, justEval: false, mixed: false, dms: false, ex: undefined };
@@ -156,6 +156,7 @@ const MENUS: Record<string, { tabs: string[]; items: string[][]; ins: string[][]
   prb: { tabs: ["PRB", "RAND"], items: [["nPr", "nCr", "!"], ["rand"]], ins: [[" nPr ", " nCr ", "!"], ["rand"]] },
   angle: { tabs: ["DMS"], items: [["°", "′", "″", "ʳ", "ᵍ", "▸DMS"]], ins: [["°", "′", "″", "ʳ", "ᵍ", "▸DMS"]] },
   stat: { tabs: ["STAT"], items: [["1-Var Stats", "2-Var Stats"]], ins: [[]] },
+  reset: { tabs: ["RESET?"], items: [["Yes", "No"]], ins: [[]] },
   clearvar: { tabs: ["CLEAR VAR"], items: [["Yes", "No"]], ins: [[]] },
   recall: { tabs: ["RECALL VAR"], items: [[]], ins: [[]] },
 };
@@ -216,6 +217,7 @@ function uiStep(cs: CS, a: string): CS {
     const list = u.id === "recall" ? VN.map((n, i) => `${i + 1}: ${n} = ${fmtV(cs, cs.vars[n])}`) : m.items[u.tab].map((t, i) => `${i + 1}: ${t}`);
     const pick = (idx: number): CS => {
       if (u.id === "recall") return insert({ ...cs, ui: undefined }, valText(cs.vars[VN[idx]]));
+      if (u.id === "reset") return idx === 0 ? { ...START } : close;
       if (u.id === "clearvar") return idx === 0 ? { ...close, vars: { ...START.vars } } : close;
       if (u.id === "stat") return { ...cs, ui: { k: "cfg", two: idx === 1, sel: 0, xl: 0, yl: 1, fl: 0 } };
       return insert({ ...cs, ui: undefined }, m.ins[u.tab][idx]);
@@ -339,6 +341,16 @@ function step0(cs: CS, a: string): CS {
   }
   if (a === "prb") return { ...cs, second: false, ui: { k: "menu", id: cs.second ? "angle" : "prb", tab: 0, sel: 0 } };
   if (a === "data") return cs.second ? { ...cs, second: false, ui: { k: "menu", id: "stat", tab: 0, sel: 0 } } : { ...cs, ui: { k: "data", r: 0, c: 0, buf: "" } };
+  if (a === "zero") return cs.second ? { ...cs, second: false, ui: { k: "menu", id: "reset", tab: 0, sel: 1 } } : insert(cs, "0");
+  if (a === "sci") {
+    if (cs.second) return cs.val !== undefined && cs.justEval && fracParts(cs.val) ? { ...cs, asFrac: true, mixed: !cs.mixed, second: false } : { ...cs, second: false };
+    const [t, off] = TPL.sci; return insert(cs, t, off);
+  }
+  if (a === "table" && cs.second) {
+    if (cs.val === undefined || !cs.justEval) return { ...cs, second: false };
+    if (cs.ex) return { ...cs, asFrac: !cs.asFrac, second: false };
+    return fracParts(cs.val) ? { ...cs, asFrac: !cs.asFrac, mixed: false, second: false } : { ...cs, second: false };
+  }
   if (a === "table") return { ...cs, s: cs.tf, cur: cs.tf.length, justEval: false, second: false, ui: { k: "tfn", saved: { s: cs.s, cur: cs.cur } } };
   if (a === "sto") {
     if (cs.second) return { ...cs, second: false, ui: { k: "menu", id: "recall", tab: 0, sel: 0 } };
@@ -384,7 +396,6 @@ function step0(cs: CS, a: string): CS {
   if (a === "fd") {
     if (cs.val === undefined || !cs.justEval) return { ...cs, second: false };
     if (cs.ex) return { ...cs, asFrac: !cs.asFrac, second: false };
-    if (cs.second) return fracParts(cs.val) ? { ...cs, asFrac: true, mixed: !cs.mixed, second: false } : { ...cs, second: false };
     return fracParts(cs.val) ? { ...cs, asFrac: !cs.asFrac, mixed: false } : cs;
   }
   if (a === "eval") {
