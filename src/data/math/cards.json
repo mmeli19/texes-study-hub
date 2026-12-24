@@ -1305,6 +1305,16 @@
 5,
 "Competency 019: assessment",
 "Formal and informal assessment, looking at student work and errors, and using the results to guide teaching."
+],
+[
+1,
+"Write the line through two points",
+"Step 1: slope m = (y₂ − y₁) ÷ (x₂ − x₁).\nStep 2: plug m and ONE point into y − y₁ = m(x − x₁).\nStep 3: simplify.\nExample: (−7, −2) and (−2, −7) → m = −5 ÷ 5 = −1 → y + 2 = −(x + 7) → x + y = −9.\nShortcut on multiple choice: plug BOTH points into each answer. Only the right line works for both."
+],
+[
+2,
+"Find a missing endpoint from the midpoint",
+"\"Bisected\" means cut in half, so the cut point is the midpoint.\nFormula: missing = 2 × midpoint − known endpoint (do x and y separately).\nExample: A(−8, −1), midpoint (−2, −3) → x: 2(−2) − (−8) = 4, y: 2(−3) − (−1) = −5 → B(4, −5).\nShortcut: go from A to the midpoint, then go the same distance again."
 ]
 ],
 "removed": [
