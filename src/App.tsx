@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./lib/auth";
 import { cloudEnabled } from "./lib/supabase";
 import Layout from "./components/Layout";
@@ -7,9 +7,12 @@ import Dashboard from "./pages/Dashboard";
 import Roadmap from "./pages/Roadmap";
 import Account from "./pages/Account";
 import SubjectPage from "./pages/SubjectPage";
+import Privacy from "./pages/Privacy";
 
 export default function App() {
   const { session, ready } = useAuth();
+  const loc = useLocation();
+  if (loc.pathname === "/privacy") return <Privacy />;
   if (!ready) return <p className="center muted">Loading...</p>;
   if (cloudEnabled && !session) return <Login />;
   return (

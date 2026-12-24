@@ -34,7 +34,7 @@ export default function Login() {
           {mode !== "up" && <button type="button" className="link" onClick={() => setMode("up")}>Create an account</button>}
           {mode !== "reset" && <button type="button" className="link" onClick={() => setMode("reset")}>Forgot password</button>}
         </div>
-        <p className="muted small">Passwords are handled by Supabase Auth. This site never sees or stores them.</p>
+        <p className="muted small">Passwords are handled by Supabase Auth. This site never sees or stores them. <a href="/privacy">Privacy policy</a></p>
       </form>
     </main>
   );
