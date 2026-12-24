@@ -1,6 +1,6 @@
 export type SubjectId = "math" | "ppr";
 export type Card = [number, string, string];
-export interface Q { d: number; c: string; q: string; o: string[]; a: number; e: string; id: string; g: string }
+export interface Q { d: number; c: string; q: string; o: string[]; a: number; e: string; id: string; g: string; x?: string[] }
 export interface Dom { name: string; w: string }
 export interface Subject {
   id: SubjectId; name: string; short: string; doms: Dom[]; cards: Card[]; removed: number[]; pool: Q[];
@@ -8,7 +8,7 @@ export interface Subject {
 }
 export interface CardState { b: number; d: number; n: number; l: number }
 export interface SrsData { v?: number; cards: Record<string, CardState>; log: Record<string, number>; newDay: number; newCount: number }
-export interface ExamQ { id: string; d: number; c: string; q: string; o: string[]; a: number; e: string }
+export interface ExamQ { id: string; d: number; c: string; q: string; o: string[]; a: number; e: string; x?: string[] }
 export interface RunRec { score: number; total: number; date: string; used: number; limit: number; dom: number[]; tot: number[] }
 export interface ActiveExam {
   test: number; qs: ExamQ[]; ans: number[]; flag: boolean[]; cur: number; remain: number; limit: number; used: number;

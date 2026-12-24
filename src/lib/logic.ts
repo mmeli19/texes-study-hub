@@ -92,7 +92,7 @@ export function buildExam(sub: Subject, size: number, seen: SeenData): ExamQ[] {
   });
   return shuffle(out).map((q) => {
     const order = shuffle([0, 1, 2, 3]);
-    return { id: q.id, d: q.d, c: q.c, q: q.q, o: order.map((k) => q.o[k]), a: order.indexOf(q.a), e: q.e };
+    return { id: q.id, d: q.d, c: q.c, q: q.q, o: order.map((k) => q.o[k]), a: order.indexOf(q.a), e: q.e, x: q.x && order.map((k) => q.x![k]) };
   });
 }
 export function newActive(test: number, qs: ExamQ[], limit: number): ActiveExam {
@@ -140,7 +140,7 @@ export function buildQuiz(sub: Subject, dom: number, seen: SeenData, n = QUIZ_LE
   for (let i = 0; pick.length < n && i < rest.length; i++) pick.push(rest[i]);
   return shuffle(pick).map((q) => {
     const order = shuffle([0, 1, 2, 3]);
-    return { id: q.id, d: q.d, c: q.c, q: q.q, o: order.map((k) => q.o[k]), a: order.indexOf(q.a), e: q.e };
+    return { id: q.id, d: q.d, c: q.c, q: q.q, o: order.map((k) => q.o[k]), a: order.indexOf(q.a), e: q.e, x: q.x && order.map((k) => q.x![k]) };
   });
 }
 export const PASS_QUIZ = 85;

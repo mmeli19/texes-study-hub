@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Why from "./Why";
 import { useStore } from "../lib/store";
 import { LEVEL_TEXT, MOVES } from "../lib/calcmoves";
 import { emptyWeak, pct, recordWeak, shuffle } from "../lib/logic";
@@ -28,7 +29,7 @@ export default function CalcTab({ sub }: { sub: Subject }) {
       .sort((x, y) => (seen[x.id] || 0) - (seen[y.id] || 0)).slice(0, DRILL_LEN);
     const qs: ExamQ[] = shuffle(cand).map((q) => {
       const order = shuffle([0, 1, 2, 3]);
-      return { id: q.id, d: q.d, c: q.c, q: q.q, o: order.map((k) => q.o[k]), a: order.indexOf(q.a), e: q.e };
+      return { id: q.id, d: q.d, c: q.c, q: q.q, o: order.map((k) => q.o[k]), a: order.indexOf(q.a), e: q.e, x: q.x && order.map((k) => q.x![k]) };
     });
     const sn = { ...seen }; qs.forEach((q) => { sn[q.id] = (sn[q.id] || 0) + 1; });
     set(sub.id, "seen", sn);
@@ -52,7 +53,7 @@ export default function CalcTab({ sub }: { sub: Subject }) {
             return <button key={i} disabled={run.picked} className={"opt" + cls} onClick={() => { const ans = run.ans.slice(); ans[run.cur] = i; setRun({ ...run, ans, picked: true }); }}><b>{"ABCD"[i]}</b><span>{o}</span></button>;
           })}</div>
           {run.picked && <>
-            <p><b className={run.ans[run.cur] === q.a ? "okc" : "noc"}>{run.ans[run.cur] === q.a ? "Correct." : "Not quite."}</b> {q.e}</p>
+            <p><b className={run.ans[run.cur] === q.a ? "okc" : "noc"}>{run.ans[run.cur] === q.a ? "Correct." : "Not quite."}</b>{q.x ? "" : " " + q.e}</p>{q.x && <Why q={q} />}
             <CalcBadge sub={sub} id={q.id} />
             <div className="row"><button className="btn pri" onClick={() => (last ? finish(run) : setRun({ ...run, cur: run.cur + 1, picked: false }))}>{last ? "See my score" : "Next"}</button></div>
           </>}

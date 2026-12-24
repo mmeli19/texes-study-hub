@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import Why from "./Why";
 import { useStore } from "../lib/store";
 import { ADVICE, CAUSES, emptyTests, emptyWeak, pct, shuffle } from "../lib/logic";
 import type { Q, Subject, TestsData, WeakData, WeakQ } from "../lib/types";
@@ -86,14 +87,14 @@ export default function Weak({ sub }: { sub: Subject }) {
           <p className="qtext">{q.q}</p>
           <div className="opts">{order.map((orig, pos) => (
             <button key={pos} disabled={pickPos >= 0} className={"opt" + (pickPos >= 0 ? (orig === q.a ? " right" : pos === pickPos ? " wrong" : "") : "")} onClick={() => answer(pos)}><b>{"ABCD"[pos]}</b><span>{q.o[orig]}</span></button>))}</div>
-          {pickPos >= 0 && <><p><b className={order[pickPos] === q.a ? "okc" : "noc"}>{order[pickPos] === q.a ? "Correct." : "Not quite."}</b> {q.e}</p><div className="row"><button className="btn pri" onClick={() => next(cur)}>Next</button></div></>}
+          {pickPos >= 0 && <><p><b className={order[pickPos] === q.a ? "okc" : "noc"}>{order[pickPos] === q.a ? "Correct." : "Not quite."}</b>{q.x ? "" : " " + q.e}</p>{q.x && <Why q={q} order={order} />}<div className="row"><button className="btn pri" onClick={() => next(cur)}>Next</button></div></>}
         </>) : null}</div>
       <div className="card"><h3>Study sheet: every question I have missed</h3>
         {!all.length ? <p>Empty.</p> : <>
           <label>Show <select value={flt} onChange={(e) => setFlt(e.target.value)}><option value="all">All competencies</option>{comps2.map((c) => <option key={c} value={c}>{c} {sub.cn[c] || ""}</option>)}</select></label>
           {all.sort((a, b) => b.m - a.m).filter((e) => flt === "all" || byId[e.id].c === flt).map((e) => { const x = byId[e.id]; return (
             <div key={e.id} className="sheetrow"><div className="row between muted small"><span>Competency {x.c}</span><span>missed {e.m}×{e.k >= 2 ? " · now mastered" : ""}{e.cause ? " · " + CAUSES.find((c) => c[0] === e.cause)![1] : ""}</span></div>
-              <p>{x.q}</p><p>Answer: <b>{"ABCD"[x.a]}.</b> {x.o[x.a]}</p><p className="muted">{x.e}</p></div>); })}</>}</div>
+              <p>{x.q}</p><p>Answer: <b>{"ABCD"[x.a]}.</b> {x.o[x.a]}</p><Why q={x} /></div>); })}</>}</div>
       <div className="row"><button className="btn" onClick={() => { if (sure) { set(sub.id, "weak", emptyWeak()); setSure(false); setCur(null); } else setSure(true); }}>{sure ? "Tap again to clear all weak-spot history" : "Clear weak-spot history"}</button></div>
     </section>
   );

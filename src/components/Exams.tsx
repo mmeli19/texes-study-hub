@@ -1,4 +1,5 @@
 import CalcBadge from "./CalcBadge";
+import Why from "./Why";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "../lib/store";
 import { CAUSES, buildExam, emptyTests, emptyWeak, fmtT, newActive, pct, recordWeak } from "../lib/logic";
@@ -137,7 +138,7 @@ export default function Exams({ sub }: { sub: Subject }) {
             <div className="row between small"><span className="muted">Question {i + 1} · {sub.doms[q.d].name}</span><b className={ok ? "okc" : "noc"}>{ok ? "Correct" : a < 0 ? "Unanswered" : "Missed"}</b></div>
             <p className="qtext sm">{q.q}</p>
             <div className="opts">{q.o.map((o, k) => <div key={k} className={"opt static" + (k === q.a ? " right" : k === a ? " wrong" : "")}><b>{"ABCD"[k]}</b><span>{o}</span></div>)}</div>
-            <p className="muted">{q.e}</p>
+            <Why q={q} />
             <CalcBadge sub={sub} id={q.id} />
             {!ok && <div className="row small"><span className="muted">Why did you miss it?</span>{CAUSES.map(([k, label]) => <button key={k} className="btn sm" aria-pressed={weak.q[q.id]?.cause === k} onClick={() => setCause(q.id, k)}>{label}</button>)}</div>}
           </div>
