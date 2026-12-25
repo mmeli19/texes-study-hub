@@ -115,3 +115,8 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
 .frac .den{padding-top:.18em}
 .calcnote{margin:.4rem 0;padding:.35rem .6rem;border-left:3px solid #8a9a86;background:#f1f5ef;border-radius:4px}
 .calcnote.use{border-left-color:#0f7c8f}
+
+.steps p{margin:.25rem 0}
+.steps .sf{background:rgba(120,120,200,.12);padding:.35rem .5rem;border-radius:6px}
+.steps .seq{margin-left:1.6rem;font-family:ui-monospace,Menlo,monospace}
+.steps .sa{margin-top:.4rem}
