@@ -24,12 +24,12 @@ export default function Exams({ sub }: { sub: Subject }) {
   useEffect(() => { if (!exam && !result && tests.active) setExam(tests.active); }, [tests.active]); // eslint-disable-line react-hooks/exhaustive-deps
   const persist = useCallback((a: ActiveExam | null) => set(sub.id, "tests", { ...testsRef.current, active: a }), [set, sub.id]);
 
-  const start = () => {
-    const qs = buildExam(sub, size, seen);
+  const start = (sz: number = size, lim: number = limit) => {
+    const qs = buildExam(sub, sz, seen);
     const sn = { ...seen }; qs.forEach((q) => { sn[q.id] = (sn[q.id] || 0) + 1; });
     set(sub.id, "seen", sn);
     const n = Object.keys(tests.hist).reduce((m, k) => Math.max(m, +k), 0) + 1;
-    const a = newActive(n, qs, limit); setExam(a); setResult(null); setConfirm(false); persist(a);
+    const a = newActive(n, qs, lim); setExam(a); setResult(null); setConfirm(false); persist(a);
   };
 
   const finish = useCallback(() => {
@@ -130,6 +130,21 @@ export default function Exams({ sub }: { sub: Subject }) {
           <h2>Exam {result.test} result: {rec.score} of {rec.total} ({pct(rec.score, rec.total)}%)</h2>
           <p className="muted">Time used: {fmtT(rec.used)}{rec.limit ? " of " + fmtT(rec.limit) : ""}. The real exam reports a scaled score from 100 to 300, with 240 needed to pass. A raw percent here cannot be converted to that, so use it to spot weak domains, not to predict your score.</p>
           <table><thead><tr><th>Domain</th><th>Correct</th><th /></tr></thead><tbody>{sub.doms.map((d, i) => <tr key={i}><td>{d.name}</td><td>{rec.dom[i]}/{rec.tot[i]} ({pct(rec.dom[i], rec.tot[i])}%)</td><td style={{ width: "35%" }}><div className="bar"><i style={{ width: pct(rec.dom[i], rec.tot[i]) + "%" }} /></div></td></tr>)}</tbody></table>
+          {(() => {
+            const order = sub.doms.map((d, i) => ({ d, i, p: rec.tot[i] ? rec.dom[i] / rec.tot[i] : 1, w: sub.quota[100][i] })).filter((x) => rec.tot[x.i] > 0).sort((a, b) => a.p - b.p || b.w - a.w);
+            const miss: Record<string, [number, number]> = {};
+            ex.qs.forEach((q, i) => { const m = miss[q.c] || [0, 0]; m[1]++; if (ex.ans[i] === q.a) m[0]++; miss[q.c] = m; });
+            const topics = Object.entries(miss).filter(([, m]) => m[0] < m[1]).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1] || b[1][1] - a[1][1]).slice(0, 8);
+            return (
+              <div className="warnbox card">
+                <h3>Study these first, in this order</h3>
+                <ol>{order.map((x) => <li key={x.i}><b>{x.d.name}</b>: {rec.dom[x.i]}/{rec.tot[x.i]} ({Math.round(x.p * 100)}%), {x.d.w}</li>)}</ol>
+                {topics.length > 0 && <><p className="small"><b>Specific topics you missed (weakest first):</b></p>
+                  <ul className="small">{topics.map(([c, m]) => <li key={c}>{c} {sub.cn[c] || ""}: {m[0]}/{m[1]} correct</li>)}</ul></>}
+                <p className="muted small">Each area has only a few questions in one test, so treat this as a guide, not a verdict. Open Flashcards and filter by the first domain in the list. Retake a diagnostic after you study to see if it moved.</p>
+              </div>
+            );
+          })()}
           <div className="row"><button className="btn pri" onClick={() => setResult(null)}>Back to exams</button>
             {(["all", "wrong", "flag"] as const).map((f) => <button key={f} className="btn sm" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === "all" ? "All questions" : f === "wrong" ? "Missed only" : "Flagged only"}</button>)}</div>
         </div>
@@ -158,12 +173,17 @@ export default function Exams({ sub }: { sub: Subject }) {
         <p className="muted small">These are my own practice items, not official TExES questions{sub.id === "math" ? ". Computed items have answers calculated by code. This version has no on-screen calculator or formulas panel yet" : ", and the bank is small, so questions repeat after about two full exams"}. Your percent correct is not a scaled score.</p>
       </div>
       <div className="card">
+        <h3>Diagnostic: find your weak areas first</h3>
+        <p>50 questions built by the exam's domain weights ({sub.quota[50].join(", ")} per domain). When you finish, you get a study order: weakest domain first, plus the specific topics you missed. Untimed, so you can think it through. Take it before you start studying.</p>
+        <div className="row"><button className="btn pri" onClick={() => start(50, 0)}>Start the 50-question diagnostic</button></div>
+      </div>
+      <div className="card">
         <h3>Start a new exam</h3>
         <div className="row">
           <label>Length <select value={size} onChange={(e) => setSize(+e.target.value)}><option value={100}>Full exam, 100 questions</option><option value={50}>Half, 50 questions</option><option value={25}>Quick, 25 questions</option></select></label>
           <label>Time <select value={limit} onChange={(e) => setLimit(+e.target.value)}>{TIMES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
         </div>
-        <div className="row"><button className="btn pri" onClick={start}>Start new exam</button></div>
+        <div className="row"><button className="btn pri" onClick={() => start()}>Start new exam</button></div>
         <p className="muted small">You have seen {Object.keys(seen).length} of {sub.pool.length} questions so far.</p>
       </div>
       {runs.length > 0 && (
