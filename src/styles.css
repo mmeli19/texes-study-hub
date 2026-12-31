@@ -120,3 +120,5 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
 .steps .sf{background:rgba(120,120,200,.12);padding:.35rem .5rem;border-radius:6px}
 .steps .seq{margin-left:1.6rem;font-family:ui-monospace,Menlo,monospace}
 .steps .sa{margin-top:.4rem}
+.why .good{margin-top:.5rem;padding:.5rem .7rem;border-left:4px solid #2e9e5b;background:rgba(46,158,91,.12);border-radius:6px}
+.why .good p{margin:.2rem 0}

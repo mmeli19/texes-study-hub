@@ -87,7 +87,7 @@ export default function Weak({ sub }: { sub: Subject }) {
           <p className="qtext">{q.q}</p>
           <div className="opts">{order.map((orig, pos) => (
             <button key={pos} disabled={pickPos >= 0} className={"opt" + (pickPos >= 0 ? (orig === q.a ? " right" : pos === pickPos ? " wrong" : "") : "")} onClick={() => answer(pos)}><b>{"ABCD"[pos]}</b><span>{q.o[orig]}</span></button>))}</div>
-          {pickPos >= 0 && <><p><b className={order[pickPos] === q.a ? "okc" : "noc"}>{order[pickPos] === q.a ? "Correct." : "Not quite."}</b>{q.x ? "" : " " + q.e}</p>{q.x && <Why q={q} order={order} />}<div className="row"><button className="btn pri" onClick={() => next(cur)}>Next</button></div></>}
+          {pickPos >= 0 && <><p><b className={order[pickPos] === q.a ? "okc" : "noc"}>{order[pickPos] === q.a ? "Correct." : "Not quite."}</b>{q.x ? "" : " " + q.e}</p>{q.x && <Why q={q} order={order} pick={order[pickPos]} />}<div className="row"><button className="btn pri" onClick={() => next(cur)}>Next</button></div></>}
         </>) : null}</div>
       <div className="card"><h3>Study sheet: every question I have missed</h3>
         {!all.length ? <p>Empty.</p> : <>

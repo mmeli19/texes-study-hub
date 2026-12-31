@@ -53,7 +53,7 @@ export default function CalcTab({ sub }: { sub: Subject }) {
             return <button key={i} disabled={run.picked} className={"opt" + cls} onClick={() => { const ans = run.ans.slice(); ans[run.cur] = i; setRun({ ...run, ans, picked: true }); }}><b>{"ABCD"[i]}</b><span>{o}</span></button>;
           })}</div>
           {run.picked && <>
-            <p><b className={run.ans[run.cur] === q.a ? "okc" : "noc"}>{run.ans[run.cur] === q.a ? "Correct." : "Not quite."}</b>{q.x ? "" : " " + q.e}</p>{q.x && <Why q={q} />}
+            <p><b className={run.ans[run.cur] === q.a ? "okc" : "noc"}>{run.ans[run.cur] === q.a ? "Correct." : "Not quite."}</b>{q.x ? "" : " " + q.e}</p>{q.x && <Why q={q} pick={run.ans[run.cur]} />}
             <CalcBadge sub={sub} id={q.id} />
             <div className="row"><button className="btn pri" onClick={() => (last ? finish(run) : setRun({ ...run, cur: run.cur + 1, picked: false }))}>{last ? "See my score" : "Next"}</button></div>
           </>}

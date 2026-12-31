@@ -19,17 +19,21 @@ function Steps({ text }: { text: string }) {
   );
 }
 
-export default function Why({ q, order }: { q: Q | ExamQ; order?: number[] }) {
+export default function Why({ q, order, pick }: { q: Q | ExamQ; order?: number[]; pick?: number }) {
   const x = q.x;
   if (!x) return <p className="muted">{q.e}</p>;
   const idx = order ?? q.o.map((_, i) => i);
+  const L = (orig: number) => "ABCD"[idx.indexOf(orig)];
+  const wrongPick = pick !== undefined && pick >= 0 && pick !== q.a;
+  const right = x[q.a];
   return (
     <div className="why">
-      {idx.map((orig, pos) => orig === q.a && (x[orig].startsWith("F|") || x[orig].startsWith("S|")) ? (
-        <div key={pos} className="muted"><p><b>Option {"ABCD"[pos]} is correct</b></p><Steps text={x[orig]} /></div>
-      ) : (
-        <p key={pos} className="muted"><b>Option {"ABCD"[pos]} is {orig === q.a ? "correct" : "incorrect"}</b> because {x[orig]}</p>
-      ))}
+      {wrongPick && <p className="muted"><b>Your answer ({L(pick!)}) is incorrect</b> because {x[pick!]}</p>}
+      <div className="good">
+        {right.startsWith("F|") || right.startsWith("S|")
+          ? <><p><b>Correct answer ({L(q.a)}): {q.o[q.a]}</b></p><Steps text={right} /></>
+          : <><p><b>Correct answer ({L(q.a)}): {q.o[q.a]}</b></p><p>This is right because {right}</p></>}
+      </div>
     </div>
   );
 }
